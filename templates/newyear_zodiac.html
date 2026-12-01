@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block page_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "{{ meta.title }}",
+    "description": "{{ meta.description }}",
+    "url": "{{ meta.url }}",
+    "author": {"@type": "Organization", "name": "{{ site_info.name }}"},
+    "publisher": {"@type": "Organization", "name": "{{ site_info.name }}", "logo": {"@type": "ImageObject", "url": "{{ site_info.url }}/static/images/og-image.webp"}},
+    "datePublished": "2026-11-19",
+    "dateModified": "{{ current_date }}"
+}
+</script>
+{% endblock %}
+
+{% block sidebar %}
+{{ sidebar_banner_html | safe }}
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- 인아티클 광고 (콘텐츠 상단) -->
+    <ins class="adsbygoogle"
+         style="display:block;min-height:100px;margin:1rem auto;max-width:100%;"
+         data-ad-client="ca-pub-2947913248390883"
+         data-ad-slot="2173340919"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    <!-- 타이틀 카드 -->
+    <div class="glass-card" style="text-align: center; padding: 2.5rem 2rem; margin-bottom: 1.5rem;">
+        <div style="font-size: 4rem; margin-bottom: 0.8rem;">{{ zodiac.emoji }}</div>
+        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">2027년 {{ zodiac.name }} 운세</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">{{ year }}년 {{ ganji }}년 · {{ zodiac.english or '' }}</p>
+        <a href="/newyear/{{ year }}" style="display: inline-block; margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem; text-decoration: none;">← 2027 새해 운세 허브</a>
+    </div>
+
+    <!-- 총운 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🔮 2027년 총운</h3>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">{{ zodiac.total }}</p>
+    </div>
+
+    <!-- 세부 운세 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">💖💰🏥 2027년 세부 운세</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem;">
+            <div style="padding: 1.2rem; background: rgba(233,30,99,0.08); border: 1px solid rgba(233,30,99,0.25); border-radius: 10px;">
+                <h4 style="color: #ff8fa3; margin-bottom: 0.6rem; font-size: 0.95rem;">💖 연애운</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7;">{{ zodiac.love }}</p>
+            </div>
+            <div style="padding: 1.2rem; background: rgba(255,193,7,0.08); border: 1px solid rgba(255,193,7,0.25); border-radius: 10px;">
+                <h4 style="color: #ffd54f; margin-bottom: 0.6rem; font-size: 0.95rem;">💰 재물운</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7;">{{ zodiac.money }}</p>
+            </div>
+            <div style="padding: 1.2rem; background: rgba(76,175,80,0.08); border: 1px solid rgba(76,175,80,0.25); border-radius: 10px;">
+                <h4 style="color: #81c784; margin-bottom: 0.6rem; font-size: 0.95rem;">🏥 건강운</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7;">{{ zodiac.health }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 월별 운세 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🗓️ 2027년 월별 운세</h3>
+        {% if zodiac.monthly and zodiac.monthly | length == 12 %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;">
+            {% for item in zodiac.monthly %}
+            <div style="padding: 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;">
+                <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.9rem; margin-bottom: 0.4rem;">{{ item.month }}월</div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;">{{ item.text }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;">
+            {% for i in range(1, 13) %}
+            <div style="padding: 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;">
+                <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.9rem;">{{ i }}월</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 나이별 연도표 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">📅 {{ zodiac.name }} 출생연도</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            {% for yr in birth_years %}
+            <a href="/fortune/{{ yr }}" style="text-decoration: none;">
+                <span style="padding: 0.4rem 0.9rem; background: rgba(212,175,55,0.1); border: 1px solid var(--border-gold); border-radius: 20px; color: var(--text-muted); font-size: 0.9rem; display: inline-block;">{{ yr }}년 ({{ year - yr + 1 }}세)</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 궁합 링크 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">💞 {{ zodiac.name }} 궁합</h3>
+        {% if compatible_pairs %}
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            {% for pair in compatible_pairs[:2] %}
+            <a href="/compat/{{ zodiac.key }}-vs-{{ pair.key }}" style="text-decoration: none;">
+                <div style="padding: 0.8rem 1rem; background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.3); border-radius: 8px; color: #E2E8F0;">
+                    {{ zodiac.name }} × {{ pair.korean }} 궁합 분석 보기 →
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 출생연도별 운세 링크 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; text-align: center;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🔍 {{ zodiac.name }} 연도별 운세</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">출생연도별 상세 운세도 확인해 보세요.</p>
+        <form action="" onsubmit="goToYearFortune(event)" style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap;">
+            <input type="number" id="year-input" placeholder="예: 1991" min="1900" max="2027"
+                style="padding: 0.7rem 1rem; border-radius: 8px; border: 1px solid var(--border-gold); background: rgba(0,0,0,0.3); color: var(--text-primary); font-size: 1rem; width: 140px;">
+            <button type="submit"
+                style="padding: 0.7rem 1.5rem; border-radius: 8px; background: var(--gold-primary); color: #1a1a2e; font-weight: bold; border: none; cursor: pointer; font-size: 1rem;">
+                확인
+            </button>
+        </form>
+    </div>
+
+    <!-- 다른 띠 바로가기 -->
+    <div class="glass-card" style="padding: 1.5rem 2rem; margin-bottom: 1.5rem;">
+        <h4 style="color: var(--gold-primary); margin-bottom: 1rem; font-size: 1rem;">다른 띠 2027 운세 보기</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            {% for key, emoji, name in all_zodiacs %}
+            {% if key != zodiac.key %}
+            <a href="/newyear/{{ year }}/{{ key }}" style="text-decoration: none;">
+                <span style="padding: 0.4rem 0.8rem; background: rgba(212,175,55,0.1); border: 1px solid var(--border-gold); border-radius: 20px; color: var(--text-muted); font-size: 0.85rem;">{{ emoji }} {{ name }}</span>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 공유 버튼 -->
+    {% include "includes/share_buttons.html" %}
+</div>
+
+<script>
+function goToYearFortune(e) {
+    e.preventDefault();
+    const year = document.getElementById('year-input').value;
+    if (year && year >= 1900 && year <= 2027) {
+        window.location.href = '/fortune/' + year;
+    } else {
+        alert('1900년부터 2027년 사이의 연도를 입력해주세요.');
+    }
+}
+window.currentShareData = {
+    title: "{{ meta.title }}",
+    description: "2027년 {{ zodiac.name }} 운세를 확인하세요.",
+    url: window.location.href,
+    text: "2027년 {{ zodiac.name }} 운세\n운세담에서 확인해보세요! " + window.location.href
+};
+</script>
+{% endblock %}

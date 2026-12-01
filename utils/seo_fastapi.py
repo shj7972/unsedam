@@ -191,6 +191,27 @@ def generate_sitemap() -> str:
     sitemap_lines.append('    <changefreq>weekly</changefreq>')
     sitemap_lines.append('    <priority>0.8</priority>')
     sitemap_lines.append('  </url>')
+
+    # 2027 새해 운세 newyear 블록 (허브 + 띠 12개; /me 제외)
+    try:
+        from utils.newyear2027 import NEWYEAR_ENABLED, NEWYEAR_YEAR, ZODIAC_ORDER
+        if NEWYEAR_ENABLED:
+            sitemap_lines.append('  <url>')
+            sitemap_lines.append(f'    <loc>{site_url}/newyear/{NEWYEAR_YEAR}</loc>')
+            sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+            sitemap_lines.append('    <changefreq>weekly</changefreq>')
+            sitemap_lines.append('    <priority>0.85</priority>')
+            sitemap_lines.append('  </url>')
+            for z_key in ZODIAC_ORDER:
+                sitemap_lines.append('  <url>')
+                sitemap_lines.append(f'    <loc>{site_url}/newyear/{NEWYEAR_YEAR}/{z_key}</loc>')
+                sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+                sitemap_lines.append('    <changefreq>monthly</changefreq>')
+                sitemap_lines.append('    <priority>0.75</priority>')
+                sitemap_lines.append('  </url>')
+    except Exception:
+        pass
+
     for a_idx, a_key in enumerate(zodiac_keys):
         for b_key in zodiac_keys[a_idx+1:]:
             sitemap_lines.append('  <url>')

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block page_meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta name="canonical" content="{{ site_info.url }}/newyear/{{ year }}/me">
+{% endblock %}
+
+{% block page_schema %}{% endblock %}
+
+{% block sidebar %}
+{{ sidebar_banner_html | safe }}
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- 인아티클 광고 (콘텐츠 상단) -->
+    <ins class="adsbygoogle"
+         style="display:block;min-height:100px;margin:1rem auto;max-width:100%;"
+         data-ad-client="ca-pub-2947913248390883"
+         data-ad-slot="2173340919"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    <!-- 타이틀 카드 -->
+    <div class="glass-card" style="text-align: center; padding: 2.5rem 2rem; margin-bottom: 1.5rem;">
+        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">내 2027 정미년 운세</h1>
+        {% if analysis.has_data %}
+        <p style="color: var(--text-muted); font-size: 0.95rem;">일간 {{ analysis.day_stem }} · 2027년 천간 {{ year_stem }} · 십신 {{ analysis.ten_god }}</p>
+        {% else %}
+        <p style="color: var(--text-muted); font-size: 0.95rem;">개인 분석 데이터가 없습니다. 메인에서 먼저 계산해주세요.</p>
+        {% endif %}
+    </div>
+
+    {% if analysis.has_data %}
+    <!-- 개인 세운 분석 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">✨ {{ analysis.day_stem }}일간의 2027 세운 분석</h3>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">{{ analysis.summary }}</p>
+    </div>
+    {% endif %}
+
+    <!-- 월별 12 그리드 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🗓️ 2027년 월별 하이라이트</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;">
+            {% for item in monthly %}
+            <div style="padding: 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;">
+                <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.9rem; margin-bottom: 0.4rem;">{{ item.month }}월</div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;">{{ item.highlight }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 상세 리포트 출시 알림 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(rgba(26,35,62,0.4), rgba(26,35,62,0.4)), url('/static/images/main_banner_bg.webp') no-repeat center center; background-size: cover;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 0.8rem;">🔔 상세 리포트 출시 알림 받기</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">12개월 상세 월운, 재물·연애·건강 심층 분석, 행운 방향 PDF 리포트를 출시와 동시에 받아보세요.</p>
+        <form action="{{ notify_url }}" method="GET" target="_blank">
+            <button type="submit" style="padding: 0.8rem 1.8rem; background: var(--gold-gradient); color: var(--bg-dark); border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer;">
+                출시 알림 신청하기 →
+            </button>
+        </form>
+    </div>
+
+    <!-- CTA: 허브로 -->
+    <div class="glass-card" style="padding: 1.5rem 2rem; margin-bottom: 1.5rem; text-align: center;">
+        <a href="/newyear/{{ year }}" style="display: inline-block; color: var(--gold-primary); text-decoration: none; font-weight: 500;">← 2027 새해 운세 허브로 돌아가기</a>
+    </div>
+
+    <!-- 공유 버튼 -->
+    {% include "includes/share_buttons.html" %}
+</div>
+
+<script>
+window.currentShareData = {
+    title: "내 2027 정미년 운세 | 운세담",
+    description: "개인 사주 기반 2027 정미년 세운 분석",
+    url: window.location.href,
+    text: "내 2027 정미년 운세\n운세담에서 확인해보세요! " + window.location.href
+};
+</script>
+{% endblock %}

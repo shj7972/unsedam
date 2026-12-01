@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block page_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "2027 운세 | 정미년 띠별·사주 새해운세",
+    "description": "{{ meta.description }}",
+    "url": "{{ meta.url }}",
+    "author": {"@type": "Organization", "name": "{{ site_info.name }}"},
+    "publisher": {"@type": "Organization", "name": "{{ site_info.name }}", "logo": {"@type": "ImageObject", "url": "{{ site_info.url }}/static/images/og-image.webp"}},
+    "datePublished": "2026-11-19",
+    "dateModified": "{{ current_date }}"
+}
+</script>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {"@type": "Question", "name": "2027년은 무슨 띠 해인가요?", "acceptedAnswer": {"@type": "Answer", "text": "2027년은 정미년으로 붉은 양의 해입니다. 정은 천간의 불 기운, 미는 띠의 양을 뜻합니다."}},
+        {"@type": "Question", "name": "2027년 새해 운세는 언제부터 봐야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주 운세에서는 입춘을 기점으로 다음 해의 기운이 시작됩니다. 2027년 입춘 이후가 정미년 운세의 시점입니다."}},
+        {"@type": "Question", "name": "띠 운세와 사주 운세의 차이는 뭔가요?", "acceptedAnswer": {"@type": "Answer", "text": "띠 운세는 태어난 해의 띠로 보는 일반 운세이고, 사주 운세는 생년월일시를 바탕으로 한 개인별 정밀 운세입니다."}},
+        {"@type": "Question", "name": "2027년 재물운이 좋은 띠는 어디인가요?", "acceptedAnswer": {"@type": "Answer", "text": "정미년의 불 기운과 오행 상생 관계에 따라 띠별 재물 흐름이 달라집니다. 각 띠 페이지에서 자세한 재물운을 확인하세요."}},
+        {"@type": "Question", "name": "운세담에서 내 2027 운세를 무료로 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "메인 페이지에서 생년월일을 입력하고 세션을 저장하면 '내 2027 운세'에서 개인별 세운 분석을 무료로 확인할 수 있습니다."}}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block sidebar %}
+{{ sidebar_banner_html | safe }}
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- 인아티클 광고 (콘텐츠 상단) -->
+    <ins class="adsbygoogle"
+         style="display:block;min-height:100px;margin:1rem auto;max-width:100%;"
+         data-ad-client="ca-pub-2947913248390883"
+         data-ad-slot="2173340919"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    <!-- 타이틀 카드 -->
+    <div class="glass-card" style="text-align: center; padding: 2.5rem 2rem; margin-bottom: 1.5rem;">
+        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">2027 정미년 새해 운세</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">띠별 운세와 개인 사주 세운을 한눈에 확인하세요</p>
+        <p style="color: var(--gold-primary); font-size: 0.9rem; margin-top: 0.6rem;">#{{ year }}운세 #{{ ganji }}년 #새해운세</p>
+    </div>
+
+    <!-- 정미년 개요 카드 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🐑 {{ year }}년 {{ ganji }}년 개요</h3>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem; margin-bottom: 1rem;">{{ year_summary }}</p>
+        {% if year_keywords %}
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;">
+            {% for kw in year_keywords %}
+            <span style="padding: 0.3rem 0.8rem; background: rgba(212,175,55,0.15); border: 1px solid var(--border-gold); border-radius: 20px; color: var(--gold-primary); font-size: 0.85rem;">#{{ kw }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CTA: 내 2027 운세 보기 -->
+    <div class="glass-card" style="padding: 1.5rem 2rem; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(rgba(26,35,62,0.4), rgba(26,35,62,0.4)), url('/static/images/main_banner_bg.webp') no-repeat center center; background-size: cover;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 0.8rem;">✨ 내 2027 운세 보기</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">생년월일로 확인하는 나만의 정미년 세운 분석</p>
+        <a href="{{ me_link }}" style="display: inline-block; padding: 0.8rem 1.8rem; background: var(--gold-gradient); color: var(--bg-dark); text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1rem;">내 운세 확인하기 →</a>
+    </div>
+
+    <!-- 띠별 바로가기 그리드 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🐭 2027 띠별 운세</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+            {% for z in zodiacs %}
+            <a href="/newyear/{{ year }}/{{ z.key }}" style="text-decoration: none;">
+                <div class="glass-card" style="padding: 1.2rem 0.8rem; text-align: center; cursor: pointer; border: 1px solid var(--border-gold);">
+                    <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">{{ z.emoji }}</div>
+                    <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.95rem;">{{ z.name }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.4rem; line-height: 1.4; min-height: 2.4em;">{{ z.total | truncate(24) }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 나이별 빠른 찾기 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">📅 나이별 빠른 찾기</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">출생연도를 누르면 해당 띠의 2027 운세로 이동합니다.</p>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-gold);">
+                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">출생연도</th>
+                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">2027년 나이</th>
+                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">띠</th>
+                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">운세 보기</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in age_rows %}
+                    <tr style="border-bottom: 1px solid rgba(212,175,55,0.15);">
+                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.year }}년</td>
+                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.korean_age }}세</td>
+                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.zodiac_name }}</td>
+                        <td style="padding: 0.6rem; text-align: center;">
+                            <a href="/newyear/{{ year }}/{{ row.zodiac_key }}" style="color: var(--gold-primary); text-decoration: none; font-weight: 500;">보기</a>
+                            · <a href="/fortune/{{ row.year }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem;">연도별</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 월별 하이라이트 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🗓️ 2027년 월별 하이라이트</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;">
+            {% for m in monthly %}
+            <div style="padding: 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;">
+                <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.9rem; margin-bottom: 0.4rem;">{{ m.month }}월</div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;">{{ m.highlight }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 최신 아티클 3개 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">📚 새해 운세 가이드</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+            {% for article in latest_articles %}
+            <a href="/blog/{{ article.slug }}" style="text-decoration: none; display: block; padding: 0.9rem 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 8px;">
+                <div style="color: var(--text-primary); font-weight: 500; font-size: 0.95rem;">{{ article.title }}</div>
+                <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.3rem;">{{ article.description | truncate(60) }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 공유 버튼 -->
+    {% include "includes/share_buttons.html" %}
+</div>
+
+<script>
+window.currentShareData = {
+    title: "2027 정미년 새해 운세 | 운세담",
+    description: "띠별 운세와 개인 사주 세운을 한눈에 확인하세요.",
+    url: window.location.href,
+    text: "2027 정미년 새해 운세\n운세담에서 확인해보세요! " + window.location.href
+};
+</script>
+{% endblock %}

@@ -15,6 +15,7 @@ PAGE_NAMES = {
     'manse': '만세력',
     'namefortune': '이름풀이',
     'blog': '운세가이드',
+    'newyear': '새해운세',
 }
 
 # 하단 footer 전용 페이지 (헤더 nav에 미포함)

@@ -206,11 +206,13 @@
 
                 <nav class="app-nav nav-menu">
                     {% for page_key, page_name in page_names.items() %}
+                    {% if page_key != 'newyear' or should_show_nav %}
                     <a href="/{{ page_key if page_key != 'ai_saju' else '' }}"
                         class="nav-item {% if page == page_key %}active{% endif %}"
                         style="text-decoration: none; display: block;">
                         {{ page_name }}
                     </a>
+                    {% endif %}
                     {% endfor %}
                 </nav>
             </header>

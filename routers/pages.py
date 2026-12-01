@@ -3,12 +3,27 @@
 각 페이지의 라우트를 정의합니다.
 """
 from fastapi import APIRouter, Request, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
 from utils.page_config import PAGE_NAMES
 from utils.seo_fastapi import get_page_meta, SITE_INFO
 from utils.banner_fastapi import get_banner_html
+from utils.newyear2027 import (
+    NEWYEAR_ENABLED,
+    NEWYEAR_YEAR,
+    ganji_ko,
+    get_all_zodiac_content,
+    get_monthly_highlights,
+    get_year_summary,
+    get_year_keywords,
+    get_zodiac_content,
+    generate_age_table,
+    build_personal_year_analysis,
+    get_compatible_pairs,
+    ZODIAC_ORDER,
+    ZODIAC_EMOJI,
+)
 
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,7 +31,9 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 # 전역 함수 등록 (배너 로테이션)
 from utils.exchange_banners import get_random_banners
+from utils.newyear2027 import should_show_nav as _should_show_nav
 templates.env.globals["get_random_banners"] = get_random_banners
+templates.env.globals["should_show_nav"] = _should_show_nav()
 
 
 @router.get("/tojeong", response_class=HTMLResponse)
@@ -628,6 +645,7 @@ async def blog_page(request: Request):
         "categories": sorted(CATEGORIES),
         "current_category": category,
         "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -655,6 +673,7 @@ async def blog_detail_page(request: Request, slug: str):
         "article": article,
         "related": related,
         "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -676,6 +695,7 @@ async def zodiac_hub_page(request: Request):
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "zodiacs": zodiacs, "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -708,6 +728,7 @@ async def zodiac_detail_page(request: Request, animal: str):
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "zodiac": zodiac, "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -744,6 +765,7 @@ async def fortune_year_page(request: Request, year: int):
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "data": data, "year": year, "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -773,6 +795,7 @@ async def compat_hub_page(request: Request):
         "meta": meta, "site_info": SITE_INFO,
         "zodiacs": zodiacs, "compat_map": compat_map,
         "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
 
 
@@ -807,4 +830,188 @@ async def compat_detail_page(request: Request, pair: str):
         "meta": meta, "site_info": SITE_INFO,
         "compat": compat, "all_zodiacs": zodiacs,
         "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
     })
+
+
+# =============================================================================
+# 2027 정미년 새해 운세 페이지 — 2026-11-19 소프트런치
+# =============================================================================
+
+@router.get("/newyear", response_class=RedirectResponse)
+async def newyear_redirect():
+    """연도 진입점 → /newyear/2027"""
+    if not NEWYEAR_ENABLED:
+        raise HTTPException(status_code=404, detail="Not found")
+    return RedirectResponse(url=f"/newyear/{NEWYEAR_YEAR}", status_code=302)
+
+
+@router.get("/newyear/{year}", response_class=HTMLResponse)
+async def newyear_hub_page(request: Request, year: int):
+    """2027 새해 운세 허브"""
+    if not NEWYEAR_ENABLED or year != NEWYEAR_YEAR:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    from utils.blog_articles import get_all_articles
+    from datetime import datetime
+    page = "newyear"
+    ganji = ganji_ko(year)
+    meta = {
+        "title": f"{year} 운세 | {ganji}년 띠별·사주 새해운세 - 운세담",
+        "description": f"{year}년 {ganji}년 띠별 운세와 개인 사주 세운을 한눈에 확인하세요. 12띠 총운·연애·재물·건강·월별 포인트를 무료로 제공합니다.",
+        "keywords": f"{year} 운세, {ganji}년 운세, {year} 새해 운세, {year} 띠별 운세, 정미년 운세, 운세담",
+        "url": f"{SITE_INFO['url']}/newyear/{year}",
+        "author": SITE_INFO['author'],
+    }
+    zodiacs = get_all_zodiac_content()
+    age_rows = generate_age_table(1960, 2020)
+    monthly = [{"month": i + 1, "highlight": h} for i, h in enumerate(get_monthly_highlights())]
+    pillars_data = request.session.get('pillars_data')
+    me_link = f"/newyear/{year}/me" if pillars_data else "/"
+    latest_articles = get_all_articles()[:3]
+    sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
+
+    return templates.TemplateResponse(request, "newyear.html", {
+        "request": request, "page": page, "page_names": PAGE_NAMES,
+        "meta": meta, "site_info": SITE_INFO,
+        "year": year, "ganji": ganji,
+        "year_summary": get_year_summary(),
+        "year_keywords": get_year_keywords(),
+        "zodiacs": zodiacs,
+        "age_rows": age_rows,
+        "monthly": monthly,
+        "me_link": me_link,
+        "latest_articles": latest_articles,
+        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
+    })
+
+
+@router.get("/newyear/{year}/me", response_class=HTMLResponse)
+async def newyear_me_page(request: Request, year: int):
+    """내 2027 운세 (세션 기반)"""
+    if not NEWYEAR_ENABLED or year != NEWYEAR_YEAR:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    pillars_data = request.session.get('pillars_data')
+    if not pillars_data:
+        return RedirectResponse(url="/", status_code=302)
+
+    from datetime import datetime
+    page = "newyear"
+    ganji = ganji_ko(year)
+    meta = {
+        "title": "내 2027 새해 운세",
+        "description": "개인 사주 기반 2027 정미년 세운 분석",
+        "keywords": "내 2027 운세, 정미년 개인 운세, 사주 세운, 운세담",
+        "url": f"{SITE_INFO['url']}/newyear/{year}/me",
+        "author": SITE_INFO['author'],
+    }
+    analysis = build_personal_year_analysis(pillars_data)
+    monthly = [{"month": i + 1, "highlight": h} for i, h in enumerate(get_monthly_highlights())]
+    sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
+
+    return templates.TemplateResponse(request, "newyear_me.html", {
+        "request": request, "page": page, "page_names": PAGE_NAMES,
+        "meta": meta, "site_info": SITE_INFO,
+        "year": year, "ganji": ganji,
+        "year_stem": ganji[0],
+        "analysis": analysis,
+        "monthly": monthly,
+        "notify_url": "https://forms.gle/example-placeholder",
+        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
+    })
+
+
+@router.get("/newyear/{year}/{zodiac}", response_class=HTMLResponse)
+async def newyear_zodiac_page(request: Request, year: int, zodiac: str):
+    """띠별 2027 운세 페이지"""
+    if not NEWYEAR_ENABLED or year != NEWYEAR_YEAR or zodiac not in ZODIAC_ORDER:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    zc = get_zodiac_content(zodiac)
+    if not zc or not zc.get("name"):
+        # 콘텐츠가 아직 준비되지 않았어도 페이지는 렌더링
+        zc = {
+            "key": zodiac,
+            "name": _zodiac_korean_name(zodiac),
+            "emoji": ZODIAC_EMOJI.get(zodiac, ""),
+            "total": "", "love": "", "money": "", "health": "",
+            "monthly": [],
+        }
+
+    from datetime import datetime
+    from utils.zodiac_fortune import get_zodiac_by_key
+    base = get_zodiac_by_key(zodiac) or {}
+    page = "newyear"
+    ganji = ganji_ko(year)
+    zodiac_name = zc.get("name") or base.get("korean") or _zodiac_korean_name(zodiac)
+    meta = {
+        "title": f"{year} {zodiac_name} 운세 | {ganji}년 - 운세담",
+        "description": f"{year}년 {ganji}년 {zodiac_name} 총운·연애·재물·건강·월별 포인트를 확인하세요.",
+        "keywords": f"{year} {zodiac_name} 운세, {ganji}년 {zodiac_name}, {year} 새해 {zodiac_name}, 운세담",
+        "url": f"{SITE_INFO['url']}/newyear/{year}/{zodiac}",
+        "author": SITE_INFO['author'],
+    }
+
+    # 출생연도표: 1900~2027 중 해당 띠 연도
+    birth_years = [y for y in range(1900, 2028) if _year_to_zodiac_key(y) == zodiac]
+
+    # 월별 데이터 정규화 (list[str] 또는 list[dict] 모두 허용)
+    monthly_raw = zc.get("monthly") or []
+    monthly = []
+    for i in range(1, 13):
+        text = ""
+        if i <= len(monthly_raw):
+            item = monthly_raw[i - 1]
+            if isinstance(item, dict):
+                text = item.get("text", "")
+            elif isinstance(item, str):
+                text = item
+        monthly.append({"month": i, "text": text})
+
+    all_zodiacs = []
+    for k in ZODIAC_ORDER:
+        info = get_zodiac_content(k) or {}
+        all_zodiacs.append((k, info.get("emoji") or ZODIAC_EMOJI.get(k, ""), info.get("name") or _zodiac_korean_name(k)))
+
+    zc_render = dict(zc)
+    zc_render.setdefault("key", zodiac)
+    zc_render.setdefault("emoji", ZODIAC_EMOJI.get(zodiac, ""))
+    zc_render.setdefault("name", zodiac_name)
+    zc_render.setdefault("english", base.get("english", ""))
+    zc_render["monthly"] = monthly
+
+    sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
+    return templates.TemplateResponse(request, "newyear_zodiac.html", {
+        "request": request, "page": page, "page_names": PAGE_NAMES,
+        "meta": meta, "site_info": SITE_INFO,
+        "year": year, "ganji": ganji,
+        "zodiac": zc_render,
+        "birth_years": birth_years,
+        "compatible_pairs": get_compatible_pairs(zodiac),
+        "all_zodiacs": all_zodiacs,
+        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "sidebar_banner_html": sidebar_banner_html,
+        "should_show_nav": _should_show_nav(),
+    })
+
+
+def _year_to_zodiac_key(year: int) -> str:
+    return {
+        4: "rat", 5: "ox", 6: "tiger", 7: "rabbit",
+        8: "dragon", 9: "snake", 10: "horse", 11: "sheep",
+        0: "monkey", 1: "rooster", 2: "dog", 3: "pig"
+    }.get(year % 12, "rat")
+
+
+def _zodiac_korean_name(key: str) -> str:
+    names = {
+        "rat": "쥐띠", "ox": "소띠", "tiger": "호랑이띠", "rabbit": "토끼띠",
+        "dragon": "용띠", "snake": "뱀띠", "horse": "말띠", "sheep": "양띠",
+        "monkey": "원숭이띠", "rooster": "닭띠", "dog": "개띠", "pig": "돼지띠"
+    }
+    return names.get(key, key)

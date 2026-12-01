@@ -22,10 +22,19 @@ from utils.seo_fastapi import get_page_meta, generate_sitemap, generate_robots_t
 from utils.page_config import PAGE_NAMES
 from utils.banner_fastapi import get_banner_html
 
+from utils.newyear2027 import should_show_nav as _should_show_nav
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    templates.env.globals["should_show_nav"] = _should_show_nav()
+    yield
+
 app = FastAPI(
     title="운세담 | AI 프리미엄 사주",
     description="AI 기반 프리미엄 사주 명리 분석 서비스",
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=lifespan
 )
 
 # 세션 미들웨어 (st.session_state 대체)
@@ -103,6 +112,7 @@ async def index(request: Request):
             "processed": processed,
             "top_banner_html": top_banner_html,
             "sidebar_banner_html": sidebar_banner_html,
+            "should_show_nav": _should_show_nav(),
         }
     )
 
@@ -269,6 +279,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
                 "page_names": PAGE_NAMES,
                 "meta": meta,
                 "site_info": SITE_INFO,
+                "should_show_nav": _should_show_nav(),
             },
             status_code=HTTP_404_NOT_FOUND
         )
