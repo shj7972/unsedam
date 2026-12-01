@@ -65,10 +65,10 @@
         </div>
     </div>
 
-    <!-- 2026년 운세 -->
+    <!-- {{ current_year }}년 운세 -->
     <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">2026년 {{ zodiac.korean }} 운세</h3>
-        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">{{ zodiac["2026_fortune"] }}</p>
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">{{ current_year }}년 {{ zodiac.korean }} 운세</h3>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">{{ zodiac["current_fortune"] }}</p>
     </div>
 
     <!-- 행운 정보 -->
@@ -168,9 +168,9 @@
         </div>
 
         <div>
-            <h4 style="color: #E2E8F0; margin-bottom: 0.8rem; border-left: 3px solid var(--gold-primary); padding-left: 0.8rem;">2026년 병오년과 {{ zodiac.korean }}</h4>
+            <h4 style="color: #E2E8F0; margin-bottom: 0.8rem; border-left: 3px solid var(--gold-primary); padding-left: 0.8rem;">{{ current_year }}년 정미년과 {{ zodiac.korean }}</h4>
             <p style="color: var(--text-muted); line-height: 1.8; font-size: 0.95rem;">
-                2026년은 병오년(판오년)입니다. 병은 천간의 3번째 글자로 양화, 즉 밝은 불의 기운을 상징합니다. 오는 지지의 7번째 글자로 말을 상징하며 역시 화의 기운을 갖고 있어, 2026년은 화기가 매우 강한 해입니다. {{ zodiac.korean }}의 오행 기운인 {{ zodiac.element }}이 이 화 기운과 어떻게 상호작용하느냐에 따라 2026년 운세의 큰 틀이 결정됩니다. {{ zodiac["2026_fortune"] }} 이러한 운세 흐름을 이해하고 주요 시기에 맞춰 계획을 세우면, 2026년을 더욱 알차게 보낼 수 있습니다.
+                {{ current_year }}년은 정미년입니다. 정은 천간의 4번째 글자로 음화, 즉 촛불과 같이 부드럽고 은근한 불의 기운을 상징합니다. 미는 지지의 8번째 글자로 양(숫양)을 상징하며 토의 기운을 갖고 있어, {{ current_year }}년은 따뜻한 흙 위에서 불이 은은하게 타오르는 조화로운 해입니다. {{ zodiac.korean }}의 오행 기운인 {{ zodiac.element }}이 이 화와 토 기운과 어떻게 상호작용하느냐에 따라 {{ current_year }}년 운세의 큰 틀이 결정됩니다. {{ zodiac["current_fortune"] }} 이러한 운세 흐름을 이해하고 주요 시기에 맞춰 계획을 세우면, {{ current_year }}년을 더욱 알차게 보낼 수 있습니다.
             </p>
         </div>
     </div>
@@ -204,10 +204,10 @@
 
 <script>
 window.currentShareData = {
-    title: "{{ zodiac.korean }} 운세 2026 | 운세담",
-    description: "2026년 {{ zodiac.korean }} 운세를 확인하세요.",
+    title: "{{ zodiac.korean }} 운세 {{ current_year }} | 운세담",
+    description: "{{ current_year }}년 {{ zodiac.korean }} 운세를 확인하세요.",
     url: window.location.href,
-    text: "{{ zodiac.emoji }} {{ zodiac.korean }} 2026년 운세\n운세담에서 확인해보세요! " + window.location.href
+    text: "{{ zodiac.emoji }} {{ zodiac.korean }} {{ current_year }}년 운세\n운세담에서 확인해보세요! " + window.location.href
 };
 </script>
 {% endblock %}

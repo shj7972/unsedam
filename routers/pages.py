@@ -5,6 +5,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from datetime import datetime
 from pathlib import Path
 from utils.page_config import PAGE_NAMES
 from utils.seo_fastapi import get_page_meta, SITE_INFO
@@ -684,8 +685,8 @@ async def zodiac_hub_page(request: Request):
     page = "zodiac"
     meta = {
         "title": "12띠 운세 | 운세담",
-        "description": "2026년 12띠별 운세를 확인하세요. 쥐띠, 소띠, 호랑이띠, 토끼띠, 용띠, 뱀띠, 말띠, 양띠, 원숭이띠, 닭띠, 개띠, 돼지띠 운세 및 궁합 정보.",
-        "keywords": "12띠 운세, 2026 띠별 운세, 호랑이띠 운세, 말띠 운세, 용띠 운세, 띠 궁합",
+        "description": f"{datetime.now().year}년 12띠별 운세를 확인하세요. 쥐띠, 소띠, 호랑이띠, 토끼띠, 용띠, 뱀띠, 말띠, 양띠, 원숭이띠, 닭띠, 개띠, 돼지띠 운세 및 궁합 정보.",
+        "keywords": f"12띠 운세, {datetime.now().year} 띠별 운세, 호랑이띠 운세, 말띠 운세, 용띠 운세, 띠 궁합",
         "url": f"{SITE_INFO['url']}/zodiac",
         "author": SITE_INFO['author']
     }
@@ -717,9 +718,9 @@ async def zodiac_detail_page(request: Request, animal: str):
     ]
     page = "zodiac"
     meta = {
-        "title": f"{zodiac['korean']} 운세 2026 | 운세담",
-        "description": f"2026년 {zodiac['korean']} 운세를 확인하세요. {zodiac['korean']} 성격, 특징, 2026년 운세, 궁합 정보를 제공합니다.",
-        "keywords": f"{zodiac['korean']}, {zodiac['korean']} 운세, {zodiac['korean']} 2026, {zodiac['korean']} 궁합",
+        "title": f"{zodiac['korean']} 운세 {datetime.now().year} | 운세담",
+        "description": f"{datetime.now().year}년 {zodiac['korean']} 운세를 확인하세요. {zodiac['korean']} 성격, 특징, {datetime.now().year}년 운세, 궁합 정보를 제공합니다.",
+        "keywords": f"{zodiac['korean']}, {zodiac['korean']} 운세, {zodiac['korean']} {datetime.now().year}, {zodiac['korean']} 궁합",
         "url": f"{SITE_INFO['url']}/zodiac/{animal}",
         "author": SITE_INFO['author']
     }
@@ -728,6 +729,7 @@ async def zodiac_detail_page(request: Request, animal: str):
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "zodiac": zodiac, "sidebar_banner_html": sidebar_banner_html,
+        "current_year": datetime.now().year,
         "should_show_nav": _should_show_nav(),
     })
 
@@ -755,8 +757,8 @@ async def fortune_year_page(request: Request, year: int):
     page = "fortune_year"
     meta = {
         "title": f"{year}년생 운세 | {data['zodiac']['korean']} | 운세담",
-        "description": f"{year}년생({data['zodiac']['korean']}) 2026년 운세를 확인하세요. 한국 나이 {data['age_korean']}세, 2026년 {year}년생 운세 분석.",
-        "keywords": f"{year}년생 운세, {year}년생 {data['zodiac']['korean']}, {year}년생 2026 운세, {data['age_korean']}세 운세",
+        "description": f"{year}년생({data['zodiac']['korean']}) {datetime.now().year}년 운세를 확인하세요. 한국 나이 {data['age_korean']}세, {datetime.now().year}년 {year}년생 운세 분석.",
+        "keywords": f"{year}년생 운세, {year}년생 {data['zodiac']['korean']}, {year}년생 {datetime.now().year} 운세, {data['age_korean']}세 운세",
         "url": f"{SITE_INFO['url']}/fortune/{year}",
         "author": SITE_INFO['author']
     }
@@ -818,7 +820,7 @@ async def compat_detail_page(request: Request, pair: str):
     zb_name = compat['zodiac_b']['korean']
     meta = {
         "title": f"{za_name} {zb_name} 궁합 — {compat['relation_label']} {compat['score']}점 | 운세담",
-        "description": f"{za_name}와 {zb_name}의 궁합을 명리학 {compat['relation_label']} 원리로 분석. 연애 {compat['area']['love']}점, 결혼 {compat['area']['marriage']}점. 2026년 두 띠의 운세까지 한 번에 확인하세요.",
+        "description": f"{za_name}와 {zb_name}의 궁합을 명리학 {compat['relation_label']} 원리로 분석. 연애 {compat['area']['love']}점, 결혼 {compat['area']['marriage']}점. {datetime.now().year}년 두 띠의 운세까지 한 번에 확인하세요.",
         "keywords": f"{za_name} {zb_name} 궁합, {za_name} 궁합, {zb_name} 궁합, 띠궁합, {compat['relation_label']}",
         "url": f"{SITE_INFO['url']}/compat/{pair}",
         "author": SITE_INFO['author']
@@ -828,6 +830,7 @@ async def compat_detail_page(request: Request, pair: str):
     return templates.TemplateResponse(request, "compat_detail.html", {
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
+        "current_year": datetime.now().year,
         "compat": compat, "all_zodiacs": zodiacs,
         "sidebar_banner_html": sidebar_banner_html,
         "should_show_nav": _should_show_nav(),

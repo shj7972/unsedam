@@ -7,6 +7,9 @@ from utils.page_config import PAGE_NAMES
 
 
 # 사이트 기본 정보
+from datetime import datetime
+CURRENT_YEAR = datetime.now().year
+
 SITE_INFO = {
     "name": "운세담",
     "description": "AI 프리미엄 사주 명리 분석 서비스. 토정비결, AI 사주, 별자리운세, 궁합, 꿈해몽, 타로, 로또 등 다양한 운세 서비스를 제공합니다.",
@@ -19,15 +22,15 @@ SITE_INFO = {
 # 페이지별 메타 정보
 PAGE_META = {
     'ai_saju': {
-        "title": "[무료] 2026년 AI 사주 분석 ✨ 내 운명의 진짜 흐름 | 운세담",
-        "description": "수천 년 명리학 데이터와 최신 AI 기술의 결합! 생년월일을 입력하고 나의 2026년 대운과 재물운, 직장운의 완벽한 흐름을 무료로 확인해 보세요.",
-        "keywords": "AI사주, 사주명리, 사주분석, 무료사주, 사주보기, 내사주보기, 사주풀이, 무료운세, 2026사주, 사주팔자무료",
+        "title": f"[무료] {CURRENT_YEAR}년 AI 사주 분석 ✨ 내 운명의 진짜 흐름 | 운세담",
+        "description": f"수천 년 명리학 데이터와 최신 AI 기술의 결합! 생년월일을 입력하고 나의 {CURRENT_YEAR}년 대운과 재물운, 직장운의 완벽한 흐름을 무료로 확인해 보세요.",
+        "keywords": f"AI사주, 사주명리, 사주분석, 무료사주, 사주보기, 내사주보기, 사주풀이, 무료운세, {CURRENT_YEAR}사주, 사주팔자무료",
         "url": SITE_INFO['url']
     },
     'tojeong': {
-        "title": "[무료] 2026년 토정비결 ✨ 소름돋는 정확도 | 운세담",
-        "description": "올해 나의 재물운과 연애운은? 토정 이지함의 비결을 현대적으로 완벽 분석한 2026년 토정비결 무료 풀이로 대비책을 확인해 보세요.",
-        "keywords": "토정비결, 토정비결무료, 2026토정비결, 토정비결보기, 올해토정비결, 무료토정비결, 토정이지함, 토정비결2026년",
+        "title": f"[무료] {CURRENT_YEAR}년 토정비결 ✨ 소름돋는 정확도 | 운세담",
+        "description": f"올해 나의 재물운과 연애운은? 토정 이지함의 비결을 현대적으로 완벽 분석한 {CURRENT_YEAR}년 토정비결 무료 풀이로 대비책을 확인해 보세요.",
+        "keywords": f"토정비결, 토정비결무료, {CURRENT_YEAR}토정비결, 토정비결보기, 올해토정비결, 무료토정비결, 토정이지함, 토정비결{CURRENT_YEAR}년",
         "url": f"{SITE_INFO['url']}/tojeong"
     },
     'byeoljari': {
@@ -63,7 +66,7 @@ PAGE_META = {
     'manse': {
         "title": "내 사주팔자 직접 보기 📖 가장 정확한 만세력 | 운세담",
         "description": "전문가 수준의 가장 정확한 만세력 서비스. 태어난 시간만 알아도 나의 천간, 지지, 십이운성, 신살까지 완벽한 명식표를 즉시 제공합니다.",
-        "keywords": "만세력, 무료만세력, 만세력보기, 사주만세력, 만세력조견표, 사주팔자보기, 내만세력, 만세력2026",
+        "keywords": f"만세력, 무료만세력, 만세력보기, 사주만세력, 만세력조견표, 사주팔자보기, 내만세력, {CURRENT_YEAR}만세력",
         "url": f"{SITE_INFO['url']}/manse"
     },
     'about': {
@@ -117,9 +120,14 @@ def get_page_meta(page_key: str) -> dict:
         "author": SITE_INFO['author']
     }
     
-    meta = PAGE_META.get(page_key, default_meta)
+    meta = dict(PAGE_META.get(page_key, default_meta))
     # author는 항상 추가
     meta['author'] = SITE_INFO['author']
+    # 연도 동적 치환 (PAGE_META는 모듈 캐시이므로 반환 시점에 적용)
+    y = str(CURRENT_YEAR)
+    for k in ('title', 'description', 'keywords'):
+        if k in meta and isinstance(meta[k], str):
+            meta[k] = meta[k].replace('2026', y)
     return meta
 
 

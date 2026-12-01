@@ -62,17 +62,17 @@
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 
-    <!-- 운세 요약 (각 띠 2026 운세) -->
+    <!-- 운세 요약 (각 띠 올해 운세) -->
     <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
-        <h2 style="color: var(--gold-primary); font-size: 1.2rem; margin-bottom: 1rem;">2026년 두 띠의 운세는?</h2>
+        <h2 style="color: var(--gold-primary); font-size: 1.2rem; margin-bottom: 1rem;">{{ current_year }}년 두 띠의 운세는?</h2>
         <div style="margin-bottom: 1.4rem;">
             <h3 style="color: var(--gold-primary); font-size: 1rem; margin-bottom: 0.5rem;">{{ compat.zodiac_a.emoji }} {{ compat.zodiac_a.korean }}</h3>
-            <p style="color: var(--text-muted); line-height: 1.8; font-size: 0.92rem;">{{ compat.zodiac_a['2026_fortune'] }}</p>
+            <p style="color: var(--text-muted); line-height: 1.8; font-size: 0.92rem;">{{ compat.zodiac_a['current_fortune'] }}</p>
             <a href="/zodiac/{{ compat.zodiac_a.key }}" style="color: var(--gold-primary); font-size: 0.88rem;">{{ compat.zodiac_a.korean }} 자세히 보기 →</a>
         </div>
         <div>
             <h3 style="color: var(--gold-primary); font-size: 1rem; margin-bottom: 0.5rem;">{{ compat.zodiac_b.emoji }} {{ compat.zodiac_b.korean }}</h3>
-            <p style="color: var(--text-muted); line-height: 1.8; font-size: 0.92rem;">{{ compat.zodiac_b['2026_fortune'] }}</p>
+            <p style="color: var(--text-muted); line-height: 1.8; font-size: 0.92rem;">{{ compat.zodiac_b['current_fortune'] }}</p>
             <a href="/zodiac/{{ compat.zodiac_b.key }}" style="color: var(--gold-primary); font-size: 0.88rem;">{{ compat.zodiac_b.korean }} 자세히 보기 →</a>
         </div>
     </div>

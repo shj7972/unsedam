@@ -9,42 +9,42 @@ from utils.page_config import PAGE_NAMES
 # 프로젝트 메뉴별 배너 광고 문구
 BANNER_ADS = {
     'ai_saju': {
-        'text': '2026년 무료 AI 운세',
+        'text': '무료 AI 운세',
         'icon': '🤖',
         'link': '/'
     },
     'tojeong': {
-        'text': '2026년 무료 토정비결',
+        'text': '무료 토정비결',
         'icon': '📜',
         'link': '/tojeong'
     },
     'byeoljari': {
-        'text': '2026년 무료 별자리운세',
+        'text': '무료 별자리운세',
         'icon': '⭐',
         'link': '/byeoljari'
     },
     'gonghap': {
-        'text': '2026년 무료 궁합',
+        'text': '무료 궁합',
         'icon': '💕',
         'link': '/gonghap'
     },
     'dream': {
-        'text': '2026년 무료 꿈해몽',
+        'text': '무료 꿈해몽',
         'icon': '💭',
         'link': '/dream'
     },
     'tarot': {
-        'text': '2026년 무료 타로',
+        'text': '무료 타로',
         'icon': '🃏',
         'link': '/taro'
     },
     'lotto': {
-        'text': '2026년 무료 로또번호',
+        'text': '무료 로또번호',
         'icon': '🎱',
         'link': '/lotto'
     },
     'manse': {
-        'text': '2026년 무료 만세력',
+        'text': '무료 만세력',
         'icon': '📅',
         'link': '/manse'
     }
@@ -108,7 +108,7 @@ def get_banner_html(
     
     # text와 link가 여전히 None인 경우 기본값 사용
     if text is None:
-        text = "2026년 무료 토정비결"
+        text = "무료 토정비결"
     if link is None:
         link = "/tojeong"
     

@@ -3,7 +3,10 @@ SEO 최적화 유틸리티
 메타 태그, 구조화된 데이터, sitemap 등을 관리합니다.
 """
 import streamlit as st
+from datetime import datetime
 from utils.page_config import PAGE_NAMES
+
+CURRENT_YEAR = datetime.now().year
 
 
 # 사이트 기본 정보
@@ -25,8 +28,8 @@ PAGE_META = {
     },
     'tojeong': {
         "title": "토정비결 | 운세담",
-        "description": "2026년 무료 토정비결 서비스. 토정 이지함의 토정비결을 바탕으로 한 정확한 운세 분석을 제공합니다.",
-        "keywords": "토정비결, 토정비결 무료, 2026 토정비결, 토정 이지함, 운세"
+        "description": f"{CURRENT_YEAR}년 무료 토정비결 서비스. 토정 이지함의 토정비결을 바탕으로 한 정확한 운세 분석을 제공합니다.",
+        "keywords": f"토정비결, 토정비결 무료, {CURRENT_YEAR} 토정비결, 토정 이지함, 운세"
     },
     'byeoljari': {
         "title": "별자리운세 | 운세담",
