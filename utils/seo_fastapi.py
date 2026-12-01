@@ -123,11 +123,12 @@ def get_page_meta(page_key: str) -> dict:
     meta = dict(PAGE_META.get(page_key, default_meta))
     # author는 항상 추가
     meta['author'] = SITE_INFO['author']
-    # 연도 동적 치환 (PAGE_META는 모듈 캐시이므로 반환 시점에 적용)
-    y = str(CURRENT_YEAR)
+    # 연도 동적 치환: 반환 시점 연도로 교정 (모듈 캐시와 무관하게 항상 현재 연도)
+    from datetime import datetime as _dt
+    y = str(_dt.now().year)
     for k in ('title', 'description', 'keywords'):
         if k in meta and isinstance(meta[k], str):
-            meta[k] = meta[k].replace('2026', y)
+            meta[k] = meta[k].replace(str(CURRENT_YEAR), y).replace('2024', y).replace('2025', y).replace('2026', y)
     return meta
 
 
