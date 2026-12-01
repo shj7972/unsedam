@@ -864,6 +864,7 @@ async def newyear_hub_page(request: Request, year: int):
         "description": f"{year}년 {ganji}년 띠별 운세와 개인 사주 세운을 한눈에 확인하세요. 12띠 총운·연애·재물·건강·월별 포인트를 무료로 제공합니다.",
         "keywords": f"{year} 운세, {ganji}년 운세, {year} 새해 운세, {year} 띠별 운세, 정미년 운세, 운세담",
         "url": f"{SITE_INFO['url']}/newyear/{year}",
+        "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
         "author": SITE_INFO['author'],
     }
     zodiacs = get_all_zodiac_content()
@@ -957,6 +958,7 @@ async def newyear_zodiac_page(request: Request, year: int, zodiac: str):
         "description": f"{year}년 {ganji}년 {zodiac_name} 총운·연애·재물·건강·월별 포인트를 확인하세요.",
         "keywords": f"{year} {zodiac_name} 운세, {ganji}년 {zodiac_name}, {year} 새해 {zodiac_name}, 운세담",
         "url": f"{SITE_INFO['url']}/newyear/{year}/{zodiac}",
+        "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
         "author": SITE_INFO['author'],
     }
 
