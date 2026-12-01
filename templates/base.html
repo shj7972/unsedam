@@ -44,7 +44,11 @@
     <meta name="description" content="{{ meta.description }}">
     <meta name="keywords" content="{{ meta.keywords }}">
     <meta name="author" content="{{ meta.author }}">
+    {% if meta.robots is defined %}
+    <meta name="robots" content="{{ meta.robots }}">
+    {% else %}
     <meta name="robots" content="index, follow">
+    {% endif %}
 
     <!-- 네이버 웹마스터 도구 -->
     <meta name="naver-site-verification" content="43dc017823a9c46420c367e23e62c5a3f0e0d99c" />

@@ -5,7 +5,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from datetime import datetime
+from datetime import datetime, date
 from pathlib import Path
 from utils.page_config import PAGE_NAMES
 from utils.seo_fastapi import get_page_meta, SITE_INFO
@@ -24,6 +24,7 @@ from utils.newyear2027 import (
     get_compatible_pairs,
     ZODIAC_ORDER,
     ZODIAC_EMOJI,
+    should_show_nav,
 )
 
 router = APIRouter()
@@ -35,6 +36,27 @@ from utils.exchange_banners import get_random_banners
 from utils.newyear2027 import should_show_nav as _should_show_nav
 templates.env.globals["get_random_banners"] = get_random_banners
 templates.env.globals["should_show_nav"] = _should_show_nav()
+
+
+def should_show_early_preview(year: int = None, month: int = None, day: int = None) -> bool:
+    """
+    내년 토정비결 미리보기 시즌 배너 노출 기간.
+    12/15부터 다음 해 1/31까지만 노출.
+    """
+    if year is None:
+        year = datetime.now().year
+    if month is None:
+        month = datetime.now().month
+    if day is None:
+        day = datetime.now().day
+
+    # 같은 연도의 12월 15일부터
+    start_same_year = date(year, 12, 15)
+    # 다음 연도의 1월 31일
+    end_next_year = date(year + 1, 1, 31)
+
+    check_date = date(year, month, day)
+    return start_same_year <= check_date <= end_next_year
 
 
 @router.get("/tojeong", response_class=HTMLResponse)
@@ -58,10 +80,31 @@ async def tojeong_page(request: Request):
     else:
         is_lunar = bool(is_lunar_session)
     processed = request.session.get('processed', False)
-    current_year = datetime.now().year
+    today = date.today()
+    current_year = today.year
+    next_year = current_year + 1
+    next_ganji = ganji_ko(next_year)
+    current_month = today.month
+    current_day = today.day
+    
+    # GET ?year=2027 지원 (하위호환: 없으면 current_year)
+    query_year = request.query_params.get('year', '')
+    try:
+        selected_year = int(query_year) if query_year else current_year
+    except (ValueError, TypeError):
+        selected_year = current_year
+    if selected_year not in (current_year, next_year):
+        selected_year = current_year
+    is_preview_url = selected_year == next_year
+    
+    # SEO: ?year 파라미터 URL은 중복 색인 방지
+    if is_preview_url:
+        meta = dict(meta)
+        meta['robots'] = 'noindex'
     
     # 배너 생성
     sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
+    show_preview_banner = should_show_early_preview(current_year, current_month, current_day)
     
     return templates.TemplateResponse(
         request,
@@ -81,6 +124,13 @@ async def tojeong_page(request: Request):
             "is_lunar": is_lunar,
             "processed": processed,
             "current_year": current_year,
+            "next_year": next_year,
+            "next_ganji": next_ganji,
+            "current_month": current_month,
+            "current_day": current_day,
+            "show_preview_banner": show_preview_banner,
+            "selected_year": selected_year,
+            "is_preview_url": is_preview_url,
             "sidebar_banner_html": sidebar_banner_html,
         }
     )

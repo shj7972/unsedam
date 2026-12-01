@@ -46,6 +46,20 @@
 
         <div id="age-info" style="padding: 0.5rem 0; color: var(--text-muted); font-size: 0.9em; display: none;"></div>
 
+        {% if page == 'tojeong' %}
+        <div id="tojeong-year-select" style="margin-bottom: 1rem; padding: 0.75rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.25); border-radius: 8px;">
+            <div style="margin-bottom: 0.5rem; color: var(--text-primary); font-size: 0.9rem; font-weight: bold;">토정비결 연도 선택</div>
+            <label style="display: flex; align-items: center; margin-bottom: 0.4rem; color: var(--text-primary); cursor: pointer; font-size: 0.9rem;">
+                <input type="radio" name="tojeong_year" value="{{ current_year }}" style="margin-right: 0.5rem;" checked>
+                올해({{ current_year }}) 보기
+            </label>
+            <label style="display: flex; align-items: center; color: var(--text-primary); cursor: pointer; font-size: 0.9rem;">
+                <input type="radio" name="tojeong_year" value="{{ next_year }}" style="margin-right: 0.5rem;">
+                {{ next_year }}년 {{ next_ganji }}년 미리보기
+            </label>
+        </div>
+        {% endif %}
+
         {% if page in ['ai_saju', 'tojeong', 'byeoljari'] %}
         <button type="submit"
             style="width: 100%; padding: 1rem; background: var(--gold-gradient); border: none; border-radius: 8px; color: var(--bg-dark); font-weight: bold; cursor: pointer; font-size: 1rem;">

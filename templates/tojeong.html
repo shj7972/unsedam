@@ -3,6 +3,22 @@
 {% block sidebar %}
 {% include "includes/sidebar_input.html" %}
 
+<!-- 미리보기 시즌 배너: 12/15 ~ 다음 해 1/31 노출 -->
+{% if show_preview_banner %}
+<div class="glass-card" style="margin-top: 1.5rem; padding: 1.25rem; background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(212,175,55,0.05) 100%); border: 1px solid rgba(212,175,55,0.3); border-radius: 12px;">
+    <a href="/tojeong?year={{ next_year }}"
+       style="text-decoration: none; color: inherit; display: block;"
+       rel="dofollow">
+        <div style="font-size: 1.05rem; font-weight: bold; color: #F9E79F; margin-bottom: 0.4rem;">
+            📜 {{ next_year }}년 {{ next_ganji }}년 토정비결 미리보기 — 내년 운세 먼저 확인하기
+        </div>
+        <div style="font-size: 0.9rem; color: #E2E8F0; line-height: 1.5;">
+            지금 바로 {{ next_year }}년 {{ next_ganji }}년 토정비결을 미리 확인해보세요.
+        </div>
+    </a>
+</div>
+{% endif %}
+
 <!-- Sidebar Banner -->
 {{ sidebar_banner_html | safe }}
 {% endblock %}
@@ -223,6 +239,10 @@
                 const errorDiv = document.getElementById('form-error');
                 const submitBtn = this.querySelector('button[type="submit"]');
 
+                // 선택된 토정비결 연도 저장
+                const selectedYearRadio = document.querySelector('input[name="tojeong_year"]:checked');
+                window.selectedTojeongYear = selectedYearRadio ? parseInt(selectedYearRadio.value) : null;
+
                 // 로딩 상태
                 if (submitBtn) {
                     submitBtn.disabled = true;
@@ -266,6 +286,7 @@
                             const birthTimeInput = form.querySelector('[name="birth_time"]');
                             const genderSelect = form.querySelector('[name="gender"]');
                             const isLunarCheckbox = form.querySelector('[name="is_lunar"]');
+                            const tojeongYearRadios = form.querySelectorAll('input[name="tojeong_year"]');
 
                             if (nameInput) nameInput.value = formData.get('name') || '';
                             if (birthDateInput) birthDateInput.value = formData.get('birth_date') || '';
@@ -275,6 +296,10 @@
                                 const isLunarValue = formData.get('is_lunar');
                                 isLunarCheckbox.checked = isLunarValue === 'on' || isLunarValue === 'true' || isLunarValue === true;
                             }
+                            // 토정비결 연도 선택 유지
+                            tojeongYearRadios.forEach(radio => {
+                                radio.checked = (window.selectedTojeongYear !== null && parseInt(radio.value) === window.selectedTojeongYear);
+                            });
                         }
 
                         // 버튼 상태 복원
@@ -513,13 +538,20 @@
         console.log('토정비결 로딩 표시 완료');
 
         try {
+            // 선택된 연도 결정 (기본값: 현재 연도)
+            const currentYear = new Date().getFullYear();
+            const selectedYearRadio = document.querySelector('input[name="tojeong_year"]:checked');
+            const targetYear = selectedYearRadio ? parseInt(selectedYearRadio.value) : currentYear;
+            window.selectedTojeongYear = targetYear;
+
             // 계산된 데이터를 직접 전달
             // calculatedData는 /api/calculate의 응답 data.data이므로 pillars_data와 pillars_info가 포함되어 있음
             const requestBody = {
                 calculated_data: {
                     pillars_data: calculatedData.pillars_data,
                     pillars_info: calculatedData.pillars_info
-                }
+                },
+                target_year: targetYear
             };
 
             // 디버깅: 전달되는 데이터 확인
@@ -528,7 +560,8 @@
                     has_pillars_data: !!calculatedData.pillars_data,
                     has_pillars_info: !!calculatedData.pillars_info,
                     pillars_data_length: calculatedData.pillars_data?.length || 0,
-                    birth_datetime: calculatedData.pillars_info?.birth_datetime
+                    birth_datetime: calculatedData.pillars_info?.birth_datetime,
+                    target_year: targetYear
                 });
             }
 
@@ -574,6 +607,7 @@
                 console.log('토정비결 계산 완료:', {
                     has_tojeong_result: !!data.data.tojeong_result,
                     current_year: data.data.current_year,
+                    target_year: data.data.target_year,
                     fortune_level: data.data.tojeong_result?.fortune_level,
                     relationship: data.data.tojeong_result?.relationship
                 });
@@ -584,7 +618,8 @@
 
                 console.log('renderTojeongResult 호출:', {
                     has_tojeong_result: !!data.data.tojeong_result,
-                    current_year: data.data.current_year
+                    current_year: data.data.current_year,
+                    target_year: data.data.target_year
                 });
                 renderTojeongResult(data.data.tojeong_result, data.data.current_year);
                 console.log('renderTojeongResult 완료');
@@ -671,6 +706,10 @@
 
         // 올해 연도 가져오기
         const displayYear = currentYear || new Date().getFullYear();
+        const birthYearGanji = convertGanjiToKorean(tojeongResult.birth_year_ganji || '');
+        const currentYearGanji = convertGanjiToKorean(tojeongResult.current_year_ganji || '');
+        const isPreview = displayYear === (new Date().getFullYear() + 1);
+        const previewNotice = isPreview ? `<div style="padding: 1rem; margin-bottom: 1.5rem; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 8px; color: #F9E79F; font-size: 0.98em; line-height: 1.6;">📌 ${displayYear}년 ${currentYearGanji}년 미리보기입니다. 실제 ${displayYear}년 운세와 차이가 있을 수 있습니다.</div>` : '';
 
         // 상단 타이틀 업데이트
         const titleDiv = document.getElementById('tojeong-title');
@@ -678,7 +717,7 @@
             const userNameSpan = titleDiv.querySelector('#user-name');
             const currentYearSpan = titleDiv.querySelector('#current-year');
             if (userNameSpan && userName) userNameSpan.textContent = userName;
-            if (currentYearSpan) currentYearSpan.textContent = displayYear;
+            if (currentYearSpan) currentYearSpan.textContent = `${displayYear}년 ${currentYearGanji}년`;
         }
 
         // 디버깅: 렌더링되는 결과 확인
@@ -698,14 +737,15 @@
 
         // 기본 정보 (간지 정보)
         basicInfoDiv.innerHTML = `
+        ${previewNotice}
         <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
             <div>
                 <div style="color: #A0AEC0; font-size: 0.9em; margin-bottom: 0.5rem;">생년 간지</div>
-                <div style="font-size: 1.5em; font-weight: bold; color: #D4AF37;">${tojeongResult.birth_year_ganji || ''}</div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #D4AF37;">${birthYearGanji}</div>
             </div>
             <div style="text-align: right;">
-                <div style="color: #A0AEC0; font-size: 0.9em; margin-bottom: 0.5rem;">${currentYear}년 간지</div>
-                <div style="font-size: 1.5em; font-weight: bold; color: #D4AF37;">${tojeongResult.current_year_ganji || ''}</div>
+                <div style="color: #A0AEC0; font-size: 0.9em; margin-bottom: 0.5rem;">${displayYear}년 간지</div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #D4AF37;">${currentYearGanji}</div>
             </div>
         </div>
         <div style="padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
@@ -726,7 +766,7 @@
         // 기본 운세를 더 풍부하게 표시
         basicFortuneDiv.innerHTML = `
         <div style="padding: 1.5rem; background: rgba(212,175,55,0.05); border-left: 4px solid ${fortuneColor}; border-radius: 8px; margin-bottom: 1.5rem;">
-            <div style="color: #A0AEC0; font-size: 0.9em; margin-bottom: 0.5rem;">올해 운세</div>
+            <div style="color: #A0AEC0; font-size: 0.9em; margin-bottom: 0.5rem;">${displayYear}년 운세</div>
             <div style="font-size: 1.3em; font-weight: bold; color: ${fortuneColor}; margin-bottom: 1rem;">${tojeongResult.fortune_level || ''}</div>
             <div style="color: #E2E8F0; line-height: 1.8; font-size: 1.05em; margin-bottom: 1rem;">${tojeongResult.fortune_message || ''}</div>
             ${getRelationshipDetail(tojeongResult.relationship)}
@@ -746,13 +786,13 @@
 
             if (!currentApiKey) {
                 aiAnalysisDiv.style.display = 'block';
-                aiAnalysisDiv.innerHTML = generateBasicTojeongAnalysis(tojeongResult, currentYear);
+                aiAnalysisDiv.innerHTML = generateBasicTojeongAnalysis(tojeongResult, displayYear);
             }
         }
 
         // 공유 데이터 설정
-        const shareTitle = `${currentYear}년 토정비결 결과 - 운세담`;
-        const shareDesc = `${userName}님의 ${currentYear}년 토정비결 결과입니다. 관계: ${tojeongResult.relationship}, 운세: ${tojeongResult.fortune_level}`;
+        const shareTitle = `${displayYear}년 토정비결 결과 - 운세담`;
+        const shareDesc = `${userName}님의 ${displayYear}년 토정비결 결과입니다. 관계: ${tojeongResult.relationship}, 운세: ${tojeongResult.fortune_level}`;
 
         window.currentShareData = {
             title: shareTitle,
@@ -856,6 +896,17 @@
     `;
     }
 
+
+    // 간지 한자를 한글로 변환
+    function convertGanjiToKorean(ganjiStr) {
+        if (!ganjiStr) return ganjiStr;
+        const stems = { '\u7532': '갑', '\u4e59': '을', '\u4e19': '병', '\u4e01': '정', '\u620a': '무', '\u5df1': '기', '\u5e9a': '경', '\u8f9b': '신', '\u58ec': '임', '\u7678': '계' };
+        const branches = { '\u5b50': '자', '\u4e11': '축', '\u5bc5': '인', '\u536f': '묘', '\u8fb0': '진', '\u5df3': '사', '\u5348': '오', '\u672a': '미', '\u7533': '신', '\u9149': '유', '\u620c': '술', '\u4ea5': '해' };
+        const chars = ganjiStr.trim().split('');
+        if (chars.length < 2) return ganjiStr;
+        return (stems[chars[0]] || chars[0]) + (branches[chars[1]] || chars[1]);
+    }
+
     // 기본 토정비결 분석 결과 생성 (API Key가 없을 때 AI 분석 섹션에 표시)
     function generateBasicTojeongAnalysis(tojeongResult, currentYear) {
         const fortuneColor = {
@@ -865,18 +916,25 @@
             "주의": "#e74c3c"
         }[tojeongResult.fortune_level] || "#f1c40f";
 
+        const thisYear = new Date().getFullYear();
+        const birthYearGanji = convertGanjiToKorean(tojeongResult.birth_year_ganji || '');
+        const currentYearGanji = convertGanjiToKorean(tojeongResult.current_year_ganji || '');
+        const isPreview = currentYear === thisYear + 1;
+        const yearLabel = isPreview ? `${currentYear}년 ${currentYearGanji}년` : `${currentYear}년`;
+
         // 기본 정보 섹션
         let basicInfoHtml = `
         <div style="padding: 1.5rem; background: rgba(212,175,55,0.05); border-left: 4px solid ${fortuneColor}; border-radius: 8px; margin-bottom: 1.5rem;">
-            <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">📜 ${currentYear}년 토정비결 분석</h3>
+            <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">📜 ${yearLabel} 토정비결 분석</h3>
             <div style="line-height: 1.8; color: var(--text-primary);">
-                <p style="margin-bottom: 0.8rem;"><strong>생년 간지:</strong> ${tojeongResult.birth_year_ganji || ''}</p>
-                <p style="margin-bottom: 0.8rem;"><strong>${currentYear}년 간지:</strong> ${tojeongResult.current_year_ganji || ''}</p>
+                <p style="margin-bottom: 0.8rem;"><strong>생년 간지:</strong> ${birthYearGanji}</p>
+                <p style="margin-bottom: 0.8rem;"><strong>${currentYear}년 간지:</strong> ${currentYearGanji}</p>
                 <p style="margin-bottom: 0.8rem;"><strong>관계:</strong> <span style="color: ${fortuneColor}; font-weight: bold;">${tojeongResult.relationship || ''}</span></p>
-                <p style="margin-bottom: 0.8rem;"><strong>올해 운세:</strong> <span style="color: ${fortuneColor}; font-weight: bold;">${tojeongResult.fortune_level || ''}</span></p>
+                <p style="margin-bottom: 0.8rem;"><strong>${currentYear}년 운세:</strong> <span style="color: ${fortuneColor}; font-weight: bold;">${tojeongResult.fortune_level || ''}</span></p>
                 <p style="margin-top: 1rem;">${tojeongResult.relationship_desc || ''}</p>
             </div>
         </div>
+        ${isPreview ? `<div style="padding: 1rem; margin-bottom: 1.5rem; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 8px; color: #F9E79F; font-size: 0.98em; line-height: 1.6;">📌 ${currentYear}년 ${currentYearGanji}년 미리보기입니다. 실제 ${currentYear}년 운세와 차이가 있을 수 있습니다.</div>` : ''}
     `;
 
         // 상단 요약 카드: 점수 시각화
@@ -885,7 +943,7 @@
             const scores = tojeongResult.fortune_scores;
             summaryCardHtml = `
             <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(212,175,55,0.1) 0%, rgba(212,175,55,0.05) 100%); border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                <h3 style="color: var(--gold-primary); margin-bottom: 1.5rem; text-align: center;">✨ 올해 운세 지수 (10점 만점)</h3>
+                <h3 style="color: var(--gold-primary); margin-bottom: 1.5rem; text-align: center;">✨ ${currentYear}년 운세 지수 (10점 만점)</h3>
                 ${renderScoreBar('종합운', scores.overall || 6)}
                 ${renderScoreBar('재물운', scores.wealth || 6)}
                 ${renderScoreBar('연애·인간관계', scores.love || 6)}
@@ -1018,6 +1076,7 @@
         let checklistHtml = '';
         if (tojeongResult.action_checklist) {
             const checklist = tojeongResult.action_checklist;
+            const checklistTitle = currentYear === new Date().getFullYear() + 1 ? `${currentYear}년 준비 체크리스트` : '올해 실천 체크리스트';
             checklistHtml = `
             <div style="padding: 1.5rem; background: rgba(212,175,55,0.05); border-radius: 8px; margin-bottom: 1.5rem;">
                 <h4 style="color: var(--gold-primary); margin-bottom: 1rem;">✅ 올해 실천 체크리스트</h4>

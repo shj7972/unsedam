@@ -350,6 +350,21 @@ async def calculate_tojeong(request: Request):
     
     current_year = datetime.now().year
     
+    # target_year 옵션: 현재 연도 또는 다음 연도만 허용
+    target_year = body.get('target_year')
+    if target_year is not None:
+        try:
+            target_year = int(target_year)
+        except (ValueError, TypeError):
+            raise HTTPException(status_code=400, detail="target_year는 올바른 연도 숫자여야 합니다.")
+        if target_year < current_year or target_year > current_year + 1:
+            raise HTTPException(
+                status_code=400,
+                detail=f"토정비결은 {current_year}년과 {current_year + 1}년만 미리 볼 수 있습니다."
+            )
+    else:
+        target_year = current_year
+    
     try:
         # pillars_info의 birth_datetime이 문자열이면 datetime 객체로 변환
         if pillars_info and 'birth_datetime' in pillars_info:
@@ -357,8 +372,8 @@ async def calculate_tojeong(request: Request):
                 from datetime import datetime as dt
                 pillars_info['birth_datetime'] = dt.fromisoformat(pillars_info['birth_datetime'])
         
-        # 토정비결 계산
-        tojeong_result = saju_logic.calculate_tojeong_bigyeol(pillars_info, current_year, pillars_data)
+        # 토정비결 계산 (target_year 기준)
+        tojeong_result = saju_logic.calculate_tojeong_bigyeol(pillars_info, target_year, pillars_data)
         
         # 세션에 저장하지 않음 (쿠키 크기 제한 회피)
         # request.session['tojeong_result'] = tojeong_result
@@ -380,7 +395,8 @@ async def calculate_tojeong(request: Request):
                 "success": True,
                 "data": {
                     "tojeong_result": tojeong_result,
-                    "current_year": current_year
+                    "current_year": target_year,
+                    "target_year": target_year
                 }
             },
             headers={"Content-Type": "application/json; charset=utf-8"}
