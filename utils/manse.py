@@ -274,7 +274,7 @@ def get_day_ganji_display(date_obj):
         date_obj: datetime 객체
         
     Returns:
-        str: 간지 문자열 (예: "을해(乙亥)")
+        str: 간지 문자열 (예: "을해")
     """
     try:
         # saju_logic.get_day_ganji 사용

@@ -222,7 +222,7 @@ def generate_lotto_numbers(method, birth_date=None, pillars_info=None, set_index
             explanation = "생년월일 정보가 없어 랜덤으로 생성되었습니다."
     
     elif method == "사주 오행 기반":
-        # 사주의 오행(五行)을 숫자로 변환
+        # 사주의 오행을 숫자로 변환
         if pillars_info:
             # 오행: 목(1-9), 화(10-18), 토(19-27), 금(28-36), 수(37-45)
             wuxing_ranges = {
