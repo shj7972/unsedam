@@ -41,7 +41,8 @@ templates.env.globals["should_show_nav"] = _should_show_nav()
 def should_show_early_preview(year: int = None, month: int = None, day: int = None) -> bool:
     """
     내년 토정비결 미리보기 시즌 배너 노출 기간.
-    12/15부터 다음 해 1/31까지만 노출.
+    전년 12월 15일부터 이듬해(현재년) 1월 31일 + 당해년 12월 15일부터 이듬해 1월 31일.
+    (year는 기준 연도 — 12월이면 '작년 12/15~올해 1/31' 구간과 '올해 12/15~내년 1/31' 구간 모두 판정)
     """
     if year is None:
         year = datetime.now().year
@@ -50,13 +51,15 @@ def should_show_early_preview(year: int = None, month: int = None, day: int = No
     if day is None:
         day = datetime.now().day
 
-    # 같은 연도의 12월 15일부터
-    start_same_year = date(year, 12, 15)
-    # 다음 연도의 1월 31일
-    end_next_year = date(year + 1, 1, 31)
+    # 전년 12월 15일부터 이듬해 1월 31일까지
+    # (year=현재년 기준: 작년 12/15 ~ 올해 1/31 구간도 시즌에 포함되어야 함)
+    season_start = date(year - 1, 12, 15)
+    season_end = date(year, 1, 31)
+    next_year_start = date(year, 12, 15)
+    next_year_end = date(year + 1, 1, 31)
 
     check_date = date(year, month, day)
-    return start_same_year <= check_date <= end_next_year
+    return (season_start <= check_date <= season_end) or (next_year_start <= check_date <= next_year_end)
 
 
 @router.get("/tojeong", response_class=HTMLResponse)
