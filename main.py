@@ -47,6 +47,16 @@ app.add_middleware(
     same_site='lax'  # 메뉴 이동 시에도 쿠키 전달
 )
 
+@app.middleware("http")
+async def redirect_www_to_apex(request: Request, call_next):
+    """www.unsedam.kr → unsedam.kr 301 리다이렉트 (주소 통일, canonical과 일치)"""
+    host = request.headers.get("host", "").split(":")[0].lower()
+    if host == "www.unsedam.kr":
+        url = request.url.replace(netloc="unsedam.kr")
+        return RedirectResponse(url=str(url), status_code=301)
+    return await call_next(request)
+
+
 # 정적 파일 서빙 (절대 경로 사용)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
