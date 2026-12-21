@@ -10,8 +10,13 @@
 {% block content %}
 <!-- 우측: 결과 표시 -->
 <div class="result-container">
-    <!-- 컨텐츠 상단 배너 (결과 영역에만 위치) -->
-
+    <!-- 2027 신년운세 시즌 배너 -->
+    <a href="/newyear/2027" style="display: block; text-decoration: none; margin: 0 0 1.5rem;">
+        <div class="glass-card" style="text-align: center; padding: 1.4rem 1.5rem; border: 1px solid var(--border-gold); background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.05));">
+            <div style="color: var(--gold-primary); font-weight: bold; font-size: 1.25rem; margin-bottom: 0.4rem;">🎍 2027 신년운세 무료로 보기</div>
+            <div style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">정미년 띠별 새해운세와 삼재띠(돼지·토끼·양) 날삼재까지 한눈에 확인하세요 →</div>
+        </div>
+    </a>
 
     {% if processed and pillars_data %}
     <!-- 기본 사주 정보 (항상 표시) -->

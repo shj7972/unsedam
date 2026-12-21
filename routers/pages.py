@@ -913,9 +913,9 @@ async def newyear_hub_page(request: Request, year: int):
     page = "newyear"
     ganji = ganji_ko(year)
     meta = {
-        "title": f"{year} 운세 | {ganji}년 띠별·사주 새해운세 - 운세담",
-        "description": f"{year}년 {ganji}년 띠별 운세와 개인 사주 세운을 한눈에 확인하세요. 12띠 총운·연애·재물·건강·월별 포인트를 무료로 제공합니다.",
-        "keywords": f"{year} 운세, {ganji}년 운세, {year} 새해 운세, {year} 띠별 운세, 정미년 운세, 운세담",
+        "title": f"{year} 신년운세 무료 | {ganji}년 띠별 새해운세·삼재 - 운세담",
+        "description": f"{year}년 {ganji}년 신년운세를 무료로 확인하세요. 띠별 새해운세와 개인 사주 세운, 삼재띠(돼지·토끼·양) 날삼재, 12띠 총운·연애·재물·건강·월별 포인트를 한눈에 제공합니다.",
+        "keywords": f"{year}신년운세, 신년운세, {year}새해운세, 새해운세, {year} 운세, {ganji}년 운세, {year} 띠별 운세, 삼재, {year}삼재띠, 정미년 운세, 운세담",
         "url": f"{SITE_INFO['url']}/newyear/{year}",
         "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
         "author": SITE_INFO['author'],

@@ -5,7 +5,7 @@
 {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "2027 운세 | 정미년 띠별·사주 새해운세",
+    "headline": "2027 신년운세 무료 | 정미년 띠별 새해운세·삼재",
     "description": "{{ meta.description }}",
     "url": "{{ meta.url }}",
     "author": {"@type": "Organization", "name": "{{ site_info.name }}"},
@@ -46,9 +46,9 @@
 
     <!-- 타이틀 카드 -->
     <div class="glass-card" style="text-align: center; padding: 2.5rem 2rem; margin-bottom: 1.5rem;">
-        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">2027 정미년 새해 운세</h1>
-        <p style="color: var(--text-muted); font-size: 0.95rem;">띠별 운세와 개인 사주 세운을 한눈에 확인하세요</p>
-        <p style="color: var(--gold-primary); font-size: 0.9rem; margin-top: 0.6rem;">#{{ year }}운세 #{{ ganji }}년 #새해운세</p>
+        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">2027 신년운세 무료 · 정미년 새해 운세</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">띠별 새해운세와 개인 사주 세운, 삼재띠 날삼재까지 한눈에 확인하세요</p>
+        <p style="color: var(--gold-primary); font-size: 0.9rem; margin-top: 0.6rem;">#{{ year }}신년운세 #{{ ganji }}년 #새해운세 #삼재</p>
     </div>
 
     <!-- 정미년 개요 카드 -->
@@ -62,6 +62,22 @@
             {% endfor %}
         </div>
         {% endif %}
+    </div>
+
+    <!-- 삼재 안내 카드 -->
+    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🧧 2027년 삼재띠: 돼지·토끼·양, 날삼재의 해</h3>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">
+            삼재는 9년 주기로 돌아오는 3년의 기간으로, 전통적으로 들삼재·눌삼재·날삼재로 나눠 봅니다.
+            돼지띠·토끼띠·양띠는 2025년 들삼재, 2026년 눌삼재를 거쳐 2027년 정미년에 삼재의 마지막 해인 <strong>날삼재</strong>를 맞습니다.
+            날삼재는 삼재가 빠져나가는 해라, 큰 결정은 한 번 더 점검하고 건강과 재물 흐름을 차분히 정리하면 좋은 시기로 봅니다.
+            내 띠의 2027 신년운세에서 총운·재물운·건강운을 무료로 확인해 보세요.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem;">
+            <a href="/newyear/{{ year }}/pig" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐷 돼지띠 운세</a>
+            <a href="/newyear/{{ year }}/rabbit" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐰 토끼띠 운세</a>
+            <a href="/newyear/{{ year }}/sheep" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐑 양띠 운세</a>
+        </div>
     </div>
 
     <!-- CTA: 내 2027 운세 보기 -->
@@ -150,10 +166,10 @@
 
 <script>
 window.currentShareData = {
-    title: "2027 정미년 새해 운세 | 운세담",
+    title: "2027 신년운세 무료 | 정미년 띠별 새해운세·삼재 - 운세담",
     description: "띠별 운세와 개인 사주 세운을 한눈에 확인하세요.",
     url: window.location.href,
-    text: "2027 정미년 새해 운세\n운세담에서 확인해보세요! " + window.location.href
+    text: "2027 신년운세 무료\n운세담에서 확인해보세요! " + window.location.href
 };
 </script>
 {% endblock %}
