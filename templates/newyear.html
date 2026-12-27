@@ -5,28 +5,36 @@
 {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "2027 신년운세 무료 | 정미년 띠별 새해운세·삼재",
-    "description": "{{ meta.description }}",
-    "url": "{{ meta.url }}",
+    "headline": {{ meta.title | tojson }},
+    "description": {{ meta.description | tojson }},
+    "url": {{ meta.url | tojson }},
+    "image": "{{ site_info.url }}/static/images/og-newyear-2027.png",
     "author": {"@type": "Organization", "name": "{{ site_info.name }}"},
     "publisher": {"@type": "Organization", "name": "{{ site_info.name }}", "logo": {"@type": "ImageObject", "url": "{{ site_info.url }}/static/images/og-image.webp"}},
     "datePublished": "2026-11-19",
     "dateModified": "{{ current_date }}"
 }
 </script>
+{% if newyear_faqs %}
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-        {"@type": "Question", "name": "2027년은 무슨 띠 해인가요?", "acceptedAnswer": {"@type": "Answer", "text": "2027년은 정미년으로 붉은 양의 해입니다. 정은 천간의 불 기운, 미는 띠의 양을 뜻합니다."}},
-        {"@type": "Question", "name": "2027년 새해 운세는 언제부터 봐야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주 운세에서는 입춘을 기점으로 다음 해의 기운이 시작됩니다. 2027년 입춘 이후가 정미년 운세의 시점입니다."}},
-        {"@type": "Question", "name": "띠 운세와 사주 운세의 차이는 뭔가요?", "acceptedAnswer": {"@type": "Answer", "text": "띠 운세는 태어난 해의 띠로 보는 일반 운세이고, 사주 운세는 생년월일시를 바탕으로 한 개인별 정밀 운세입니다."}},
-        {"@type": "Question", "name": "2027년 재물운이 좋은 띠는 어디인가요?", "acceptedAnswer": {"@type": "Answer", "text": "정미년의 불 기운과 오행 상생 관계에 따라 띠별 재물 흐름이 달라집니다. 각 띠 페이지에서 자세한 재물운을 확인하세요."}},
-        {"@type": "Question", "name": "운세담에서 내 2027 운세를 무료로 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "메인 페이지에서 생년월일을 입력하고 세션을 저장하면 '내 2027 운세'에서 개인별 세운 분석을 무료로 확인할 수 있습니다."}}
+        {% for faq in newyear_faqs %}
+        {
+            "@type": "Question",
+            "name": {{ faq.question | tojson }},
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": {{ faq.answer | tojson }}
+            }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
     ]
 }
 </script>
+{% endif %}
 {% endblock %}
 
 {% block sidebar %}
@@ -44,17 +52,79 @@
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 
-    <!-- 타이틀 카드 -->
-    <div class="glass-card" style="text-align: center; padding: 2.5rem 2rem; margin-bottom: 1.5rem;">
-        <h1 style="color: var(--gold-primary); font-size: 1.8rem; margin-bottom: 0.5rem;">2027 신년운세 무료 · 정미년 새해 운세</h1>
-        <p style="color: var(--text-muted); font-size: 0.95rem;">띠별 새해운세와 개인 사주 세운, 삼재띠 날삼재까지 한눈에 확인하세요</p>
-        <p style="color: var(--gold-primary); font-size: 0.9rem; margin-top: 0.6rem;">#{{ year }}신년운세 #{{ ganji }}년 #새해운세 #삼재</p>
+    <!-- 브레드크럼 -->
+    <nav class="breadcrumb-nav" aria-label="현재 위치">
+        <a href="/">홈</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">{{ year }} 신년운세 무료</span>
+    </nav>
+
+    <!-- 타이틀 + 출생연도 빠른 띠 찾기 (모바일 첫 화면 진입 최적화) -->
+    <div class="glass-card ny-hero-card">
+        <h1>{{ year }} 신년운세 무료 · {{ ganji }}년 띠별운세</h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; margin: 0;">
+            붉은 양의 해 12띠별 새해운세와 삼재띠(돼지·토끼·양) 날삼재까지 로그인 없이 바로 확인하세요.
+        </p>
+
+        <!-- 가벼운 클라이언트 출생연도 → 띠 찾기 (서버 저장 없음) -->
+        <form id="birth-year-zodiac-form" class="ny-finder-box" onsubmit="findMyZodiac2027(event)" aria-label="출생연도로 내 띠 찾기">
+            <label for="ny-birth-year-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">출생연도 입력</label>
+            <input type="number" id="ny-birth-year-input" class="ny-finder-input" placeholder="출생연도 (예: 1991)" min="1900" max="2027" inputmode="numeric">
+            <button type="submit" class="ny-finder-btn">내 띠 바로 찾기</button>
+        </form>
+        <div id="ny-finder-result" class="ny-finder-result" style="display: none;" aria-live="polite"></div>
+    </div>
+
+    <!-- 띠별 바로가기 그리드 (첫 화면에서 바로 선택 가능하도록 최상단 배치) -->
+    <section class="glass-card" id="zodiac-grid" style="padding: 1.25rem 1rem; margin-bottom: 1.2rem;">
+        <h2 style="color: var(--gold-primary); font-size: 1.2rem !important; margin: 0 0 0.9rem !important; text-align: left;">🐭 {{ year }} 12띠별 신년운세 바로가기</h2>
+        <div class="ny-zodiac-grid">
+            {% for z in zodiacs %}
+            <a href="/newyear/{{ year }}/{{ z.key }}"
+               class="ny-zodiac-tile"
+               data-ga-event="newyear_zodiac_select"
+               data-ga-source="hub_grid"
+               data-ga-zodiac="{{ z.key }}"
+               aria-label="{{ year }} {{ z.name }} 신년운세 무료 보기{% if z.key in samjae_keys %} (날삼재){% endif %}">
+                <span class="ny-emoji" aria-hidden="true">{{ z.emoji }}</span>
+                <span class="ny-name">{{ z.name }}</span>
+                {% if z.key in samjae_keys %}
+                <span class="ny-samjae-badge">날삼재</span>
+                {% else %}
+                <span class="ny-sub">신년운세</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 삼재 안내 카드 -->
+    <section class="glass-card" id="samjae" style="padding: 1.6rem 1.4rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 0.9rem !important; text-align: left;">🧧 {{ year }}년 삼재띠: 돼지·토끼·양, 날삼재의 해</h2>
+        <p style="color: var(--text-primary); line-height: 1.85; font-size: 0.96rem; margin: 0;">
+            삼재는 9년 주기로 돌아오는 3년의 기간으로, 전통적으로 들삼재·눌삼재·날삼재로 나눠 봅니다.
+            돼지띠·토끼띠·양띠는 2025년 들삼재, 2026년 눌삼재를 거쳐 {{ year }}년 {{ ganji }}년에 삼재의 마지막 해인 <strong>날삼재</strong>를 맞습니다.
+            날삼재는 삼재가 빠져나가는 해라, 큰 결정은 한 번 더 점검하고 건강과 재물 흐름을 차분히 정리하면 좋은 시기로 봅니다.
+            내 띠의 {{ year }} 신년운세에서 총운·재물운·건강운을 무료로 확인해 보세요.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem;">
+            <a href="/newyear/{{ year }}/pig" data-ga-event="newyear_zodiac_select" data-ga-source="hub_samjae" data-ga-zodiac="pig" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐷 2027 돼지띠 날삼재 운세 보기</a>
+            <a href="/newyear/{{ year }}/rabbit" data-ga-event="newyear_zodiac_select" data-ga-source="hub_samjae" data-ga-zodiac="rabbit" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐰 2027 토끼띠 날삼재 운세 보기</a>
+            <a href="/newyear/{{ year }}/sheep" data-ga-event="newyear_zodiac_select" data-ga-source="hub_samjae" data-ga-zodiac="sheep" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐑 2027 양띠 날삼재 운세 보기</a>
+        </div>
+    </section>
+
+    <!-- CTA: 내 2027 운세 보기 -->
+    <div class="glass-card" style="padding: 1.5rem 2rem; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(rgba(26,35,62,0.4), rgba(26,35,62,0.4)), url('/static/images/main_banner_bg.webp') no-repeat center center; background-size: cover;">
+        <h3 style="color: var(--gold-primary); margin-bottom: 0.8rem;">✨ 내 {{ year }} 사주 세운 무료로 보기</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">생년월일로 확인하는 나만의 {{ ganji }}년 사주팔자·세운 분석</p>
+        <a href="{{ me_link }}" style="display: inline-block; padding: 0.8rem 1.8rem; background: var(--gold-gradient); color: var(--bg-dark); text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1rem;">내 사주 세운 확인하기 →</a>
     </div>
 
     <!-- 정미년 개요 카드 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🐑 {{ year }}년 {{ ganji }}년 개요</h3>
-        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem; margin-bottom: 1rem;">{{ year_summary }}</p>
+    <section class="glass-card" style="padding: 1.8rem 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 1rem !important; text-align: left;">🐑 {{ year }}년 {{ ganji }}년(붉은 양의 해) 신년운세 총평</h2>
+        <p style="color: var(--text-primary); line-height: 1.9; font-size: 0.97rem; margin-bottom: 1rem; white-space: pre-line;">{{ year_summary }}</p>
         {% if year_keywords %}
         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;">
             {% for kw in year_keywords %}
@@ -62,81 +132,11 @@
             {% endfor %}
         </div>
         {% endif %}
-    </div>
-
-    <!-- 삼재 안내 카드 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem; border-left: 4px solid var(--gold-primary);">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1rem;">🧧 2027년 삼재띠: 돼지·토끼·양, 날삼재의 해</h3>
-        <p style="color: var(--text-primary); line-height: 1.9; font-size: 1rem;">
-            삼재는 9년 주기로 돌아오는 3년의 기간으로, 전통적으로 들삼재·눌삼재·날삼재로 나눠 봅니다.
-            돼지띠·토끼띠·양띠는 2025년 들삼재, 2026년 눌삼재를 거쳐 2027년 정미년에 삼재의 마지막 해인 <strong>날삼재</strong>를 맞습니다.
-            날삼재는 삼재가 빠져나가는 해라, 큰 결정은 한 번 더 점검하고 건강과 재물 흐름을 차분히 정리하면 좋은 시기로 봅니다.
-            내 띠의 2027 신년운세에서 총운·재물운·건강운을 무료로 확인해 보세요.
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem;">
-            <a href="/newyear/{{ year }}/pig" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐷 돼지띠 운세</a>
-            <a href="/newyear/{{ year }}/rabbit" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐰 토끼띠 운세</a>
-            <a href="/newyear/{{ year }}/sheep" style="color: var(--gold-primary); text-decoration: none; padding: 0.45rem 1rem; background: rgba(212,175,55,0.12); border: 1px solid var(--border-gold); border-radius: 20px; font-size: 0.9rem;">🐑 양띠 운세</a>
-        </div>
-    </div>
-
-    <!-- CTA: 내 2027 운세 보기 -->
-    <div class="glass-card" style="padding: 1.5rem 2rem; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(rgba(26,35,62,0.4), rgba(26,35,62,0.4)), url('/static/images/main_banner_bg.webp') no-repeat center center; background-size: cover;">
-        <h3 style="color: var(--gold-primary); margin-bottom: 0.8rem;">✨ 내 2027 운세 보기</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">생년월일로 확인하는 나만의 정미년 세운 분석</p>
-        <a href="{{ me_link }}" style="display: inline-block; padding: 0.8rem 1.8rem; background: var(--gold-gradient); color: var(--bg-dark); text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1rem;">내 운세 확인하기 →</a>
-    </div>
-
-    <!-- 띠별 바로가기 그리드 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🐭 2027 띠별 운세</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
-            {% for z in zodiacs %}
-            <a href="/newyear/{{ year }}/{{ z.key }}" style="text-decoration: none;">
-                <div class="glass-card" style="padding: 1.2rem 0.8rem; text-align: center; cursor: pointer; border: 1px solid var(--border-gold);">
-                    <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">{{ z.emoji }}</div>
-                    <div style="color: var(--gold-primary); font-weight: bold; font-size: 0.95rem;">{{ z.name }}</div>
-                    <div style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.4rem; line-height: 1.4; min-height: 2.4em;">{{ z.total | truncate(24) }}</div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </div>
-
-    <!-- 나이별 빠른 찾기 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">📅 나이별 빠른 찾기</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">출생연도를 누르면 해당 띠의 2027 운세로 이동합니다.</p>
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9rem;">
-                <thead>
-                    <tr style="border-bottom: 1px solid var(--border-gold);">
-                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">출생연도</th>
-                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">2027년 나이</th>
-                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">띠</th>
-                        <th style="padding: 0.7rem; text-align: center; color: var(--gold-primary);">운세 보기</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in age_rows %}
-                    <tr style="border-bottom: 1px solid rgba(212,175,55,0.15);">
-                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.year }}년</td>
-                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.korean_age }}세</td>
-                        <td style="padding: 0.6rem; text-align: center; color: var(--text-primary);">{{ row.zodiac_name }}</td>
-                        <td style="padding: 0.6rem; text-align: center;">
-                            <a href="/newyear/{{ year }}/{{ row.zodiac_key }}" style="color: var(--gold-primary); text-decoration: none; font-weight: 500;">보기</a>
-                            · <a href="/fortune/{{ row.year }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem;">연도별</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+    </section>
 
     <!-- 월별 하이라이트 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">🗓️ 2027년 월별 하이라이트</h3>
+    <section class="glass-card" style="padding: 1.8rem 1.5rem; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 1.2rem !important; text-align: left;">🗓️ {{ year }}년 월별 운세 하이라이트</h2>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;">
             {% for m in monthly %}
             <div style="padding: 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px;">
@@ -145,31 +145,124 @@
             </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
-    <!-- 최신 아티클 3개 -->
-    <div class="glass-card" style="padding: 2rem; margin-bottom: 1.5rem;">
-        <h3 style="color: var(--gold-primary); margin-bottom: 1.2rem;">📚 새해 운세 가이드</h3>
+    <!-- 나이별 빠른 찾기 -->
+    <section class="glass-card" style="padding: 1.8rem 1.5rem; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 0.8rem !important; text-align: left;">📅 출생연도·나이별 {{ year }} 띠별운세 표</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">출생연도에 맞는 띠별 신년운세와 연도별 운세 페이지로 바로 이동할 수 있습니다.</p>
+        <div style="overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid rgba(212,175,55,0.18); border-radius: 8px;">
+            <table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.88rem;">
+                <thead style="position: sticky; top: 0; background: #141c2f;">
+                    <tr style="border-bottom: 1px solid var(--border-gold);">
+                        <th style="padding: 0.65rem; text-align: center; color: var(--gold-primary);">출생연도</th>
+                        <th style="padding: 0.65rem; text-align: center; color: var(--gold-primary);">{{ year }}년 나이</th>
+                        <th style="padding: 0.65rem; text-align: center; color: var(--gold-primary);">띠</th>
+                        <th style="padding: 0.65rem; text-align: center; color: var(--gold-primary);">운세 바로가기</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in age_rows %}
+                    <tr style="border-bottom: 1px solid rgba(212,175,55,0.12);">
+                        <td style="padding: 0.55rem; text-align: center; color: var(--text-primary);">{{ row.year }}년</td>
+                        <td style="padding: 0.55rem; text-align: center; color: var(--text-primary);">{{ row.korean_age }}세</td>
+                        <td style="padding: 0.55rem; text-align: center; color: var(--text-primary);">{{ row.zodiac_name }}</td>
+                        <td style="padding: 0.55rem; text-align: center;">
+                            <a href="/newyear/{{ year }}/{{ row.zodiac_key }}" style="color: var(--gold-primary); text-decoration: none; font-weight: 500;">{{ row.zodiac_name }} 신년운세</a>
+                            · <a href="/fortune/{{ row.year }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.84rem;">{{ row.year }}년생 운세</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 자주 묻는 질문 (FAQPage JSON-LD와 100% 일치) -->
+    {% if newyear_faqs %}
+    <section class="glass-card" id="faq" style="padding: 1.8rem 1.5rem; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 1rem !important; text-align: left;">❓ {{ year }} 신년운세 자주 묻는 질문</h2>
+        <div class="ny-faq-list">
+            {% for faq in newyear_faqs %}
+            <div class="ny-faq-item">
+                <h4>Q. {{ faq.question }}</h4>
+                <p>{{ faq.answer }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 2027 새해 운세 가이드 아티클 -->
+    <section class="glass-card" style="padding: 1.8rem 1.5rem; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--gold-primary); font-size: 1.25rem !important; margin: 0 0 1rem !important; text-align: left;">📚 {{ year }} 정미년 운세 가이드</h2>
         <div style="display: flex; flex-direction: column; gap: 0.8rem;">
             {% for article in latest_articles %}
             <a href="/blog/{{ article.slug }}" style="text-decoration: none; display: block; padding: 0.9rem 1rem; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.2); border-radius: 8px;">
                 <div style="color: var(--text-primary); font-weight: 500; font-size: 0.95rem;">{{ article.title }}</div>
-                <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.3rem;">{{ article.description | truncate(60) }}</div>
+                <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.3rem;">{{ article.description | truncate(70) }}</div>
             </a>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
     <!-- 공유 버튼 -->
     {% include "includes/share_buttons.html" %}
 </div>
 
 <script>
+(function () {
+    const ZODIAC_BY_MOD = {
+        4: { key: 'rat', name: '쥐띠', emoji: '🐭', samjae: false },
+        5: { key: 'ox', name: '소띠', emoji: '🐂', samjae: false },
+        6: { key: 'tiger', name: '호랑이띠', emoji: '🐯', samjae: false },
+        7: { key: 'rabbit', name: '토끼띠', emoji: '🐰', samjae: true },
+        8: { key: 'dragon', name: '용띠', emoji: '🐲', samjae: false },
+        9: { key: 'snake', name: '뱀띠', emoji: '🐍', samjae: false },
+        10: { key: 'horse', name: '말띠', emoji: '🐴', samjae: false },
+        11: { key: 'sheep', name: '양띠', emoji: '🐑', samjae: true },
+        0: { key: 'monkey', name: '원숭이띠', emoji: '🐵', samjae: false },
+        1: { key: 'rooster', name: '닭띠', emoji: '🐓', samjae: false },
+        2: { key: 'dog', name: '개띠', emoji: '🐕', samjae: false },
+        3: { key: 'pig', name: '돼지띠', emoji: '🐷', samjae: true }
+    };
+
+    window.findMyZodiac2027 = function (e) {
+        e.preventDefault();
+        const input = document.getElementById('ny-birth-year-input');
+        const box = document.getElementById('ny-finder-result');
+        const yr = parseInt((input.value || '').trim(), 10);
+        if (!yr || yr < 1900 || yr > 2027) {
+            box.style.display = 'block';
+            box.innerHTML = '<span style="color:#fda4af;font-size:0.9rem;">1900년부터 2027년 사이의 4자리 출생연도를 입력해 주세요.</span>';
+            return;
+        }
+        const z = ZODIAC_BY_MOD[yr % 12];
+        const samjaeText = z.samjae ? ' <span class="ny-samjae-badge" style="vertical-align:middle;">2027 날삼재</span>' : '';
+        const targetHref = '/newyear/{{ year }}/' + z.key;
+        box.style.display = 'block';
+        box.innerHTML =
+            '<div style="font-size:1rem;color:var(--text-primary);margin-bottom:0.45rem;">' +
+            yr + '년생은 <strong>' + z.emoji + ' ' + z.name + '</strong>입니다.' + samjaeText +
+            '</div>' +
+            '<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.65rem;">※ 양력 1~2월 초 출생자는 입춘(2월 4일 전후)·설날 기준에 따라 앞 해 띠도 함께 확인해 보세요.</div>' +
+            '<a href="' + targetHref + '" data-ga-event="newyear_zodiac_select" data-ga-source="hub_birth_finder" data-ga-zodiac="' + z.key + '" style="display:inline-block;padding:0.55rem 1.25rem;background:var(--gold-gradient);color:var(--bg-dark);font-weight:700;border-radius:8px;text-decoration:none;font-size:0.92rem;">' +
+            '{{ year }} ' + z.name + ' 신년운세 바로 보기 →</a>';
+        if (typeof gtag === 'function') {
+            gtag('event', 'newyear_zodiac_select', {
+                source_page: window.location.pathname,
+                source: 'birth_year_finder_submit',
+                zodiac: z.key
+            });
+        }
+    };
+})();
+
 window.currentShareData = {
-    title: "2027 신년운세 무료 | 정미년 띠별 새해운세·삼재 - 운세담",
-    description: "띠별 운세와 개인 사주 세운을 한눈에 확인하세요.",
+    title: {{ meta.title | tojson }},
+    description: "2027년 정미년 12띠별 신년운세와 삼재띠(돼지·토끼·양) 날삼재를 무료로 확인하세요.",
     url: window.location.href,
-    text: "2027 신년운세 무료\n운세담에서 확인해보세요! " + window.location.href
+    text: "2027 신년운세 무료 · 정미년 띠별운세\n운세담에서 확인해보세요! " + window.location.href
 };
 </script>
 {% endblock %}

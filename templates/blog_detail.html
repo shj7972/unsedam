@@ -34,6 +34,11 @@
         <span>🔮</span> 바로 운세 보기
     </div>
     <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <a href="/newyear/{{ newyear_year }}"
+            data-ga-event="newyear_banner_click"
+            data-ga-source="blog_sidebar"
+            style="padding: 0.65rem 0.8rem; background: rgba(212,175,55,0.18); border: 1px solid var(--border-gold); border-radius: 8px; color: var(--gold-primary); font-weight: 700; text-decoration: none; font-size: 0.9rem;">🎍
+            {{ newyear_year }} 신년운세 무료 보기</a>
         <a href="/"
             style="padding: 0.6rem 0.8rem; background: rgba(212,175,55,0.08); border-radius: 8px; color: var(--text-primary); text-decoration: none; font-size: 0.9rem;">✨
             AI 사주 분석</a>
@@ -61,9 +66,9 @@
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "{{ article.title }}",
-  "name": "{{ article.title }}",
-  "description": "{{ article.description }}",
+  "headline": {{ article.title | tojson }},
+  "name": {{ article.title | tojson }},
+  "description": {{ article.description | tojson }},
   "datePublished": "{{ article.date.strftime('%Y-%m-%d') }}",
   "author": {
     "@type": "Organization",
@@ -86,10 +91,14 @@
 </script>
 <div class="result-container">
 
-    <!-- 뒤로가기 -->
-    <div style="margin-bottom: 1rem;">
-        <a href="/blog" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">← 가이드 센터로 돌아가기</a>
-    </div>
+    <!-- 브레드크럼 -->
+    <nav class="breadcrumb-nav" aria-label="현재 위치">
+        <a href="/">홈</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="/blog">운세 가이드</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">{{ article.title | truncate(30) }}</span>
+    </nav>
 
     <!-- 아티클 헤더 -->
     <div class="glass-card" style="margin-bottom: 1.5rem; padding: 2rem;">
@@ -123,7 +132,7 @@
             {{ section.heading }}
         </h2>
         <div style="color: var(--text-secondary); line-height: 1.9; font-size: 0.95rem; white-space: pre-line;">{{
-            section.body }}</div>
+            section.body | linkify_internal }}</div>
     </div>
     {# 2번째 섹션 이후에 인피드 광고 삽입 (CTR 최적화) #}
     {% if loop.index == 2 %}
@@ -143,6 +152,27 @@
          data-ad-format="auto"
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    {% if is_2027_article and newyear_zodiacs %}
+    <!-- 2027 신년운세 허브 & 12띠별운세 내부 링크 허브 -->
+    <section class="glass-card" style="margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--border-gold); background: linear-gradient(135deg, rgba(212,175,55,0.14), rgba(212,175,55,0.04));">
+        <h3 style="color: var(--gold-primary); font-size: 1.15rem !important; margin: 0 0 0.6rem !important; text-align: left;">🎍 {{ newyear_year }} 신년운세 무료 · 내 띠별운세 바로가기</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin: 0 0 1rem;">
+            <a href="/newyear/{{ newyear_year }}" data-ga-event="newyear_banner_click" data-ga-source="blog_2027_box" class="inline-seo-link">{{ newyear_year }} 정미년 신년운세 무료 총정리 허브</a>에서 전체 흐름과 삼재띠(돼지·토끼·양) 날삼재를 확인하거나, 아래에서 내 띠를 바로 선택해 보세요.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+            {% for z in newyear_zodiacs %}
+            <a href="/newyear/{{ newyear_year }}/{{ z.key }}"
+               data-ga-event="newyear_zodiac_select"
+               data-ga-source="blog_2027_zodiac"
+               data-ga-zodiac="{{ z.key }}"
+               style="text-decoration: none; padding: 0.38rem 0.78rem; background: rgba(10,14,26,0.55); border: 1px solid var(--border-gold); border-radius: 20px; color: var(--text-primary); font-size: 0.85rem;">
+                {{ z.emoji }} {{ newyear_year }} {{ z.name }} 신년운세{% if z.key in samjae_keys %} (날삼재){% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
     <!-- 공유 버튼 -->
     <div class="glass-card" style="margin-bottom: 1.5rem; padding: 1.5rem; text-align: center;">
@@ -199,28 +229,34 @@
     const articleUrl = window.location.href;
 
     function shareArticle(type) {
+        if (typeof gtag === 'function') {
+            gtag('event', 'share_click', {
+                share_method: type,
+                page_path: window.location.pathname
+            });
+        }
         if (type === 'kakao') {
             ShareUtils.shareKakao({
                 title: articleTitle,
                 description: {{ article.description | tojson }},
-        linkUrl: articleUrl
-    });
+                linkUrl: articleUrl
+            });
         } else if (type === 'twitter') {
-        ShareUtils.shareTwitter(articleTitle + ' | 운세담', articleUrl);
-    } else if (type === 'copy') {
-        navigator.clipboard.writeText(articleUrl).then(() => {
-            const toast = document.getElementById('share-toast');
-            const btn = document.getElementById('copy-btn');
-            toast.style.display = 'block';
-            btn.textContent = '✅ 복사됨';
-            setTimeout(() => {
-                toast.style.display = 'none';
-                btn.textContent = '🔗 링크 복사';
-            }, 2500);
-        }).catch(() => {
-            alert('링크 복사에 실패했습니다.');
-        });
-    }
+            ShareUtils.shareTwitter(articleTitle + ' | 운세담', articleUrl);
+        } else if (type === 'copy') {
+            navigator.clipboard.writeText(articleUrl).then(() => {
+                const toast = document.getElementById('share-toast');
+                const btn = document.getElementById('copy-btn');
+                toast.style.display = 'block';
+                btn.textContent = '✅ 복사됨';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                    btn.textContent = '🔗 링크 복사';
+                }, 2500);
+            }).catch(() => {
+                alert('링크 복사에 실패했습니다.');
+            });
+        }
     }
 </script>
 {% endblock %}

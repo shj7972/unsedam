@@ -10,7 +10,10 @@ from typing import Dict, List, Any, Optional
 from utils.page_config import PAGE_NAMES
 
 NEWYEAR_YEAR = 2027
+NEWYEAR_LASTMOD = "2026-12-27"
 NEWYEAR_ENABLED = os.getenv("NEWYEAR_ENABLED", "true").lower() in ("true", "1", "yes", "on")
+# 2027년 정미년 삼재띠 (2025 들삼재 -> 2026 눌삼재 -> 2027 날삼재)
+SAMJAE_ZODIACS_2027 = ("pig", "rabbit", "sheep")
 
 ZODIAC_ORDER = [
     "rat", "ox", "tiger", "rabbit", "dragon", "snake",
@@ -53,15 +56,15 @@ def verify_year_ganji(year: int, expected: str) -> bool:
     return ganji_ko(year) == expected
 
 
-def should_show_nav() -> bool:
+def should_show_nav(today: Optional[datetime] = None) -> bool:
     """
-    내비게이션 노출 기간: 11/15 ~ 익년 2/15.
-    2027 새해 운세는 2026-11-15부터 2027-02-15까지 노출.
+    내비게이션 노출 기간: 매년 11/15 ~ 익년 2/15.
+    연도가 바뀌는 1/1 ~ 2/15 구간도 정상 노출되도록 월·일 기준으로 판정.
     """
-    today = datetime.now()
-    start = datetime(today.year, 11, 15)
-    end = datetime(today.year + 1, 2, 15)
-    return start <= today <= end
+    if today is None:
+        today = datetime.now()
+    m, d = today.month, today.day
+    return (m == 11 and d >= 15) or m == 12 or m == 1 or (m == 2 and d <= 15)
 
 
 def _load_content_module():
@@ -267,3 +270,86 @@ def get_compatible_pairs(key: str) -> List[Dict[str, str]]:
         if other:
             pairs.append({"key": other, "korean": name, "relation": "good"})
     return pairs
+
+
+def is_samjae_zodiac(key: str) -> bool:
+    """2027년 정미년 삼재띠(돼지·토끼·양, 날삼재) 여부 반환."""
+    return key in SAMJAE_ZODIACS_2027
+
+
+def get_adjacent_zodiacs(key: str) -> tuple:
+    """이전 띠와 다음 띠 정보를 반환해 띠별 페이지 간 내부 회유를 돕습니다."""
+    if key not in ZODIAC_ORDER:
+        return None, None
+    idx = ZODIAC_ORDER.index(key)
+    prev_key = ZODIAC_ORDER[(idx - 1) % len(ZODIAC_ORDER)]
+    next_key = ZODIAC_ORDER[(idx + 1) % len(ZODIAC_ORDER)]
+    return (
+        {"key": prev_key, "name": _korean_zodiac_name(prev_key), "emoji": ZODIAC_EMOJI.get(prev_key, "")},
+        {"key": next_key, "name": _korean_zodiac_name(next_key), "emoji": ZODIAC_EMOJI.get(next_key, "")},
+    )
+
+
+def get_samjae_zodiac_links(exclude_key: Optional[str] = None) -> List[Dict[str, str]]:
+    """2027년 날삼재 3띠(돼지·토끼·양) 링크 목록 반환."""
+    result = []
+    for k in SAMJAE_ZODIACS_2027:
+        if k == exclude_key:
+            continue
+        result.append({
+            "key": k,
+            "name": _korean_zodiac_name(k),
+            "emoji": ZODIAC_EMOJI.get(k, ""),
+        })
+    return result
+
+
+def get_newyear_faqs() -> List[Dict[str, str]]:
+    """
+    2027 신년운세 허브 본문 및 FAQPage JSON-LD 단일 소스.
+    구조화 데이터와 실제 화면 본문이 100% 일치하도록 이 함수를 공용으로 사용합니다.
+    """
+    return [
+        {
+            "question": "2027년 신년운세는 언제부터 보나요?",
+            "answer": (
+                "명리학에서 한 해의 세운은 절기상 입춘(2027년 2월 4일)을 기점으로 정미년 기운으로 바뀐다고 봅니다. "
+                "다만 한 해 계획을 세우기 위해 연말(12월)이나 양력 새해·설날 전후에 미리 2027 신년운세를 확인하고 "
+                "재물·건강·이직 흐름을 준비하는 것이 일반적입니다."
+            ),
+        },
+        {
+            "question": "2027년 정미년 삼재띠는 어느 띠인가요?",
+            "answer": (
+                "2027년 정미년의 삼재띠는 돼지띠·토끼띠·양띠입니다. "
+                "세 띠는 2025년 들삼재, 2026년 눌삼재를 지나 2027년에 삼재의 마지막 해인 날삼재를 맞습니다. "
+                "날삼재는 삼재가 마무리되며 빠져나가는 시기이므로, 큰 계약이나 투자 전 한 번 더 점검하고 "
+                "건강과 지출을 차분히 관리하는 것이 좋습니다."
+            ),
+        },
+        {
+            "question": "띠 기준은 입춘인가요, 설날(음력 1월 1일)인가요?",
+            "answer": (
+                "사주명리학에서는 24절기의 첫 절기인 입춘(보통 양력 2월 4일 전후)을 기준으로 띠와 연주를 나누고, "
+                "일상 관습에서는 음력 1월 1일(설날)을 기준으로 말하는 경우도 많습니다. "
+                "양력 1월~2월 초에 태어난 분이라면 출생연도 기준 띠와 함께 입춘 전후 띠 운세를 나란히 참고하시면 더욱 정확합니다."
+            ),
+        },
+        {
+            "question": "운세담 2027 신년운세는 어디까지 무료인가요?",
+            "answer": (
+                "운세담의 2027년 12띠별 신년운세(총운·연애운·재물운·건강운·1~12월 월별 흐름), "
+                "출생연도별 띠 찾기, 삼재띠 날삼재 안내, 그리고 메인 페이지의 기본 사주팔자·오늘의 운세·띠 궁합까지 "
+                "별도 회원가입이나 로그인, 결제 없이 무료로 바로 확인하실 수 있습니다."
+            ),
+        },
+        {
+            "question": "띠별 신년운세와 개인 사주 세운은 어떻게 다른가요?",
+            "answer": (
+                "띠별 신년운세는 태어난 해의 지지(12띠)와 2027년 정미년의 관계를 바탕으로 한 해의 큰 흐름을 살펴보는 방식입니다. "
+                "반면 개인 사주 세운은 태어난 연·월·일·시 여덟 글자(사주팔자)와 정미년의 천간·지지 조화를 함께 분석하므로, "
+                "띠별 운세로 큰 방향을 본 뒤 메인 페이지에서 내 사주팔자까지 함께 확인해 보시는 것을 권합니다."
+            ),
+        },
+    ]
+

@@ -58,6 +58,12 @@
      * 실제 사용하는 페이지(예: tojeong.html)에서 window.currentShareData를 설정해야 함.
      */
     function handleShare(type) {
+        if (typeof gtag === 'function') {
+            gtag('event', 'share_click', {
+                share_method: type,
+                page_path: window.location.pathname
+            });
+        }
         // 기본 공유 데이터 (현재 페이지 정보)
         const defaultData = {
             title: document.title,

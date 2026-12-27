@@ -10,13 +10,29 @@
 {% block content %}
 <!-- 우측: 결과 표시 -->
 <div class="result-container">
-    <!-- 2027 신년운세 시즌 배너 -->
-    <a href="/newyear/2027" style="display: block; text-decoration: none; margin: 0 0 1.5rem;">
-        <div class="glass-card" style="text-align: center; padding: 1.4rem 1.5rem; border: 1px solid var(--border-gold); background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.05));">
-            <div style="color: var(--gold-primary); font-weight: bold; font-size: 1.25rem; margin-bottom: 0.4rem;">🎍 2027 신년운세 무료로 보기</div>
-            <div style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">정미년 띠별 새해운세와 삼재띠(돼지·토끼·양) 날삼재까지 한눈에 확인하세요 →</div>
+    <!-- 2027 신년운세 시즌 배너 + 12띠 바로가기 -->
+    <section class="glass-card" style="padding: 1.25rem 1.2rem; margin: 0 0 1.25rem; border: 1px solid var(--border-gold); background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.05));">
+        <a href="/newyear/{{ newyear_year }}"
+           data-ga-event="newyear_banner_click"
+           data-ga-source="home_top_banner"
+           style="display: block; text-decoration: none; text-align: center;">
+            <div style="color: var(--gold-primary); font-weight: bold; font-size: 1.2rem; margin-bottom: 0.35rem;">🎍 {{ newyear_year }} 신년운세 무료로 보기 →</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">정미년 12띠별 새해운세와 삼재띠(돼지·토끼·양) 날삼재까지 로그인 없이 바로 확인하세요</div>
+        </a>
+        {% if newyear_zodiacs %}
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.85rem; padding-top: 0.8rem; border-top: 1px solid rgba(212,175,55,0.2);">
+            {% for z in newyear_zodiacs %}
+            <a href="/newyear/{{ newyear_year }}/{{ z.key }}"
+               data-ga-event="newyear_zodiac_select"
+               data-ga-source="home_banner_pills"
+               data-ga-zodiac="{{ z.key }}"
+               style="text-decoration: none; padding: 0.3rem 0.65rem; background: rgba(10,14,26,0.55); border: 1px solid rgba(212,175,55,0.28); border-radius: 999px; color: var(--text-primary); font-size: 0.8rem;">
+                {{ z.emoji }} {{ z.name }}{% if z.key in samjae_keys %} <span style="color:#fda4af;font-size:0.72rem;">날삼재</span>{% endif %}
+            </a>
+            {% endfor %}
         </div>
-    </a>
+        {% endif %}
+    </section>
 
     {% if processed and pillars_data %}
     <!-- 기본 사주 정보 (항상 표시) -->
@@ -42,48 +58,13 @@
     <div id="ai-result"></div>
 
     {% else %}
-    <div class="glass-card" style="text-align: center; padding: 4rem 2rem;">
-        <div style="font-size: 3rem; margin-bottom: 1rem;">✨</div>
-        <h1 style="color: var(--gold-primary); margin-bottom: 1rem; font-size: 2rem;">당신의 운명 차트를 펼쳐보세요</h1>
-        <p id="hero-subtitle" style="color: var(--text-muted); line-height: 1.8; min-height: 1.8em; font-size: 1.1rem;">
-            <!-- Typing effect will render here -->
+    <div class="glass-card ny-hero-card" style="padding: 2.2rem 1.5rem;">
+        <div style="font-size: 2.4rem; margin-bottom: 0.6rem;" aria-hidden="true">✨</div>
+        <h1>2027 신년운세 · 무료 AI 사주 분석</h1>
+        <p id="hero-subtitle" style="color: var(--text-muted); line-height: 1.7; font-size: 1rem; margin: 0;">
+            성함과 생년월일을 입력하시면 사주팔자·대운·세운 분석을 무료로 바로 확인할 수 있습니다.
         </p>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const text = "성함과 생년월일을 입력하시면 프리미엄 AI 사주 분석이 시작됩니다.";
-            const element = document.getElementById('hero-subtitle');
-            let i = 0;
-
-            if (element) {
-                element.innerHTML = '<span class="typing-text"></span><span class="typing-cursor">|</span>';
-                const textSpan = element.querySelector('.typing-text');
-
-                function typeWriter() {
-                    if (i < text.length) {
-                        textSpan.innerHTML += text.charAt(i);
-                        i++;
-                        setTimeout(typeWriter, 50);
-                    } else {
-                        // Blink cursor after typing done
-                        const cursor = element.querySelector('.typing-cursor');
-                        if (cursor) cursor.style.animation = 'blink 1s infinite';
-                    }
-                }
-
-                // Add cursor blink animation style
-                const style = document.createElement('style');
-                style.innerHTML = `
-                    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-                    .typing-cursor { color: var(--gold-primary); font-weight: bold; margin-left: 5px; }
-                `;
-                document.head.appendChild(style);
-
-                setTimeout(typeWriter, 500);
-            }
-        });
-    </script>
 
     <!-- 인피드 광고 (초기 화면) -->
     <ins class="adsbygoogle"

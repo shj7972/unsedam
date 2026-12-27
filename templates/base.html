@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://www.google-analytics.com" crossorigin>
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- Google AdSense (async) + 자동 광고 활성화 -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2947913248390883"
@@ -79,9 +79,12 @@
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ meta.url }}">
 
+    <!-- Google Fonts (display=swap, 필요한 웨이트만 로드해 LCP/CLS 영향 최소화) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+
     <!-- CSS: preload 힌트 후 일반 로드 (FOUC 없이 fetch 우선순위 상향) -->
-    <link rel="preload" href="/static/css/styles.css?v=2.0" as="style">
-    <link rel="stylesheet" href="/static/css/styles.css?v=2.0">
+    <link rel="preload" href="/static/css/styles.css?v=2.1" as="style">
+    <link rel="stylesheet" href="/static/css/styles.css?v=2.1">
     {% if page == 'ai_saju' or page == 'tojeong' %}
     <style>
         /* Streamlit 스타일 호환성을 위한 추가 스타일 */
@@ -141,7 +144,24 @@
     </script>
 
     <!-- 구조화된 데이터 (JSON-LD) - Breadcrumb -->
-    {% if page in page_names %}
+    {% if breadcrumbs is defined and breadcrumbs %}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {% for crumb in breadcrumbs %}
+            {
+                "@type": "ListItem",
+                "position": {{ loop.index }},
+                "name": {{ crumb.name | tojson }},
+                "item": {{ crumb.url | tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+    </script>
+    {% elif page in page_names and page != 'ai_saju' %}
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -157,7 +177,7 @@
                 "@type": "ListItem",
                 "position": 2,
                 "name": "{{ page_names[page] }}",
-                "item": "{{ site_info.url }}/{{ page if page != 'ai_saju' else '' }}"
+                "item": "{{ site_info.url }}/{{ 'newyear/2027' if page == 'newyear' else page }}"
             }
         ]
     }
@@ -211,8 +231,9 @@
                 <nav class="app-nav nav-menu">
                     {% for page_key, page_name in page_names.items() %}
                     {% if page_key != 'newyear' or should_show_nav %}
-                    <a href="/{{ page_key if page_key != 'ai_saju' else '' }}"
+                    <a href="{% if page_key == 'ai_saju' %}/{% elif page_key == 'newyear' %}/newyear/2027{% else %}/{{ page_key }}{% endif %}"
                         class="nav-item {% if page == page_key %}active{% endif %}"
+                        {% if page_key == 'newyear' %}data-ga-event="newyear_banner_click" data-ga-source="header_nav"{% endif %}
                         style="text-decoration: none; display: block;">
                         {{ page_name }}
                     </a>
@@ -327,10 +348,10 @@
 
     <!-- JavaScript -->
     <script src="/static/js/app.js"></script>
-    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
-    <script src="/static/js/share.js"></script>
+    <script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
+    <script defer src="/static/js/share.js"></script>
     <script>
-        // Sidebar Toggle Logic
+        // Sidebar Toggle Logic + 기존 GA4(gtag) 클릭 이벤트 수집 (개인정보 미전송)
         document.addEventListener('DOMContentLoaded', () => {
             const toggleBtn = document.getElementById('sidebar-toggle');
             const sidebar = document.getElementById('app-sidebar');
@@ -348,6 +369,19 @@
             if (overlay) {
                 overlay.addEventListener('click', toggleSidebar);
             }
+
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-ga-event]');
+                if (!target || typeof gtag !== 'function') return;
+                const eventName = target.getAttribute('data-ga-event');
+                const params = {
+                    source_page: window.location.pathname,
+                };
+                if (target.dataset.gaSource) params.source = target.dataset.gaSource;
+                if (target.dataset.gaZodiac) params.zodiac = target.dataset.gaZodiac;
+                if (target.getAttribute('href')) params.link_target = target.getAttribute('href');
+                gtag('event', eventName, params);
+            });
         });
     </script>
 </body>

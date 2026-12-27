@@ -25,7 +25,7 @@ PAGE_META = {
         "title": "[무료] 2027 신년운세·AI 사주 분석 | 정미년 새해운세 - 운세담",
         "description": "2027년 정미년 신년운세와 AI 사주 분석을 무료로 확인하세요. 띠별 새해운세, 삼재띠(돼지·토끼·양) 날삼재, 재물운·직장운의 흐름까지 생년월일 입력만으로 볼 수 있습니다.",
         "keywords": "2027신년운세, 신년운세, 2027새해운세, 새해운세, 삼재, 2027삼재띠, 정미년운세, AI사주, 사주명리, 무료사주, 무료운세, 사주팔자무료",
-        "url": SITE_INFO['url']
+        "url": f"{SITE_INFO['url']}/"
     },
     'tojeong': {
         "title": f"[무료] {CURRENT_YEAR}년 토정비결 ✨ 소름돋는 정확도 | 운세담",
@@ -135,14 +135,19 @@ def get_page_meta(page_key: str) -> dict:
 def generate_sitemap() -> str:
     """
     sitemap.xml을 생성합니다.
+    - 302 리다이렉트 URL(/newyear)은 제외하고 정규 URL(/newyear/2027)만 포함합니다.
+    - lastmod는 매일 바뀌는 /daily만 당일 날짜를 쓰고, 나머지는 실제 수정일을 반영합니다.
     
     Returns:
         str: sitemap.xml 내용
     """
     from datetime import datetime
-    
+    from utils.newyear2027 import NEWYEAR_LASTMOD
+
     site_url = SITE_INFO['url']
     current_date = datetime.now().strftime('%Y-%m-%d')
+    site_lastmod = NEWYEAR_LASTMOD
+    static_lastmod = "2026-12-21"
     
     sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>']
     sitemap_lines.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
@@ -150,44 +155,42 @@ def generate_sitemap() -> str:
     # 메인 페이지 (AI 사주)
     sitemap_lines.append('  <url>')
     sitemap_lines.append(f'    <loc>{site_url}/</loc>')
-    sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+    sitemap_lines.append(f'    <lastmod>{site_lastmod}</lastmod>')
     sitemap_lines.append('    <changefreq>daily</changefreq>')
     sitemap_lines.append('    <priority>1.0</priority>')
     sitemap_lines.append('  </url>')
     
-    # 각 페이지
-    # tarot 페이지는 실제 라우터에서 /tarot로 되어 있으므로 확인 필요
+    # 각 페이지 (newyear는 302 리다이렉트이므로 제외하고 아래 /newyear/2027 블록에서 정규 URL 등록)
     for page_key, page_name in PAGE_NAMES.items():
-        # ai_saju는 메인 페이지, blog는 별도 처리
-        if page_key in ('ai_saju', 'blog'):
+        if page_key in ('ai_saju', 'blog', 'newyear'):
             continue
 
-        # tarot 페이지는 실제 라우터에서 /tarot로 되어 있음
         if page_key == 'tarot':
             page_url = f"{site_url}/tarot"
         else:
             page_url = f"{site_url}/{page_key}"
 
-        # daily 페이지는 매일 업데이트되므로 changefreq=daily, priority 높게
         if page_key == 'daily':
             changefreq = 'daily'
             priority = '0.9'
+            page_lastmod = current_date
         else:
             changefreq = 'weekly'
             priority = '0.8'
+            page_lastmod = static_lastmod
 
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{page_url}</loc>')
-        sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+        sitemap_lines.append(f'    <lastmod>{page_lastmod}</lastmod>')
         sitemap_lines.append(f'    <changefreq>{changefreq}</changefreq>')
         sitemap_lines.append(f'    <priority>{priority}</priority>')
         sitemap_lines.append('  </url>')
     
-    # 12띠 및 연도별 페이지 (대표 페이지만 추가)
+    # 12띠 페이지
     for zodiac_key in ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']:
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{site_url}/zodiac/{zodiac_key}</loc>')
-        sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+        sitemap_lines.append(f'    <lastmod>{site_lastmod}</lastmod>')
         sitemap_lines.append('    <changefreq>monthly</changefreq>')
         sitemap_lines.append('    <priority>0.7</priority>')
         sitemap_lines.append('  </url>')
@@ -196,7 +199,7 @@ def generate_sitemap() -> str:
     zodiac_keys = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']
     sitemap_lines.append('  <url>')
     sitemap_lines.append(f'    <loc>{site_url}/compat</loc>')
-    sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+    sitemap_lines.append(f'    <lastmod>{static_lastmod}</lastmod>')
     sitemap_lines.append('    <changefreq>weekly</changefreq>')
     sitemap_lines.append('    <priority>0.8</priority>')
     sitemap_lines.append('  </url>')
@@ -207,16 +210,16 @@ def generate_sitemap() -> str:
         if NEWYEAR_ENABLED:
             sitemap_lines.append('  <url>')
             sitemap_lines.append(f'    <loc>{site_url}/newyear/{NEWYEAR_YEAR}</loc>')
-            sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+            sitemap_lines.append(f'    <lastmod>{NEWYEAR_LASTMOD}</lastmod>')
             sitemap_lines.append('    <changefreq>weekly</changefreq>')
-            sitemap_lines.append('    <priority>0.85</priority>')
+            sitemap_lines.append('    <priority>0.9</priority>')
             sitemap_lines.append('  </url>')
             for z_key in ZODIAC_ORDER:
                 sitemap_lines.append('  <url>')
                 sitemap_lines.append(f'    <loc>{site_url}/newyear/{NEWYEAR_YEAR}/{z_key}</loc>')
-                sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
-                sitemap_lines.append('    <changefreq>monthly</changefreq>')
-                sitemap_lines.append('    <priority>0.75</priority>')
+                sitemap_lines.append(f'    <lastmod>{NEWYEAR_LASTMOD}</lastmod>')
+                sitemap_lines.append('    <changefreq>weekly</changefreq>')
+                sitemap_lines.append('    <priority>0.8</priority>')
                 sitemap_lines.append('  </url>')
     except Exception:
         pass
@@ -225,7 +228,7 @@ def generate_sitemap() -> str:
         for b_key in zodiac_keys[a_idx+1:]:
             sitemap_lines.append('  <url>')
             sitemap_lines.append(f'    <loc>{site_url}/compat/{a_key}-vs-{b_key}</loc>')
-            sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+            sitemap_lines.append(f'    <lastmod>{static_lastmod}</lastmod>')
             sitemap_lines.append('    <changefreq>monthly</changefreq>')
             sitemap_lines.append('    <priority>0.7</priority>')
             sitemap_lines.append('  </url>')
@@ -234,7 +237,7 @@ def generate_sitemap() -> str:
     for yr in range(1970, 2011, 3):
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{site_url}/fortune/{yr}</loc>')
-        sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+        sitemap_lines.append(f'    <lastmod>{static_lastmod}</lastmod>')
         sitemap_lines.append('    <changefreq>monthly</changefreq>')
         sitemap_lines.append('    <priority>0.7</priority>')
         sitemap_lines.append('  </url>')
@@ -243,14 +246,15 @@ def generate_sitemap() -> str:
     from utils.blog_articles import get_all_articles
     sitemap_lines.append('  <url>')
     sitemap_lines.append(f'    <loc>{site_url}/blog</loc>')
-    sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+    sitemap_lines.append(f'    <lastmod>{site_lastmod}</lastmod>')
     sitemap_lines.append('    <changefreq>weekly</changefreq>')
     sitemap_lines.append('    <priority>0.8</priority>')
     sitemap_lines.append('  </url>')
     for article in get_all_articles():
+        article_lastmod = site_lastmod if article["slug"].startswith("2027-") else article["date"].strftime("%Y-%m-%d")
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{site_url}/blog/{article["slug"]}</loc>')
-        sitemap_lines.append(f'    <lastmod>{article["date"].strftime("%Y-%m-%d")}</lastmod>')
+        sitemap_lines.append(f'    <lastmod>{article_lastmod}</lastmod>')
         sitemap_lines.append('    <changefreq>monthly</changefreq>')
         sitemap_lines.append('    <priority>0.75</priority>')
         sitemap_lines.append('  </url>')
@@ -259,7 +263,7 @@ def generate_sitemap() -> str:
     for extra_page in ['about', 'faq', 'privacy', 'terms']:
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{site_url}/{extra_page}</loc>')
-        sitemap_lines.append(f'    <lastmod>{current_date}</lastmod>')
+        sitemap_lines.append(f'    <lastmod>{static_lastmod}</lastmod>')
         sitemap_lines.append('    <changefreq>monthly</changefreq>')
         sitemap_lines.append('    <priority>0.5</priority>')
         sitemap_lines.append('  </url>')
