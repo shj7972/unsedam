@@ -36,7 +36,7 @@ BANNER_ADS = {
     'tarot': {
         'text': '무료 타로',
         'icon': '🃏',
-        'link': '/taro'
+        'link': '/tarot'
     },
     'lotto': {
         'text': '무료 로또번호',

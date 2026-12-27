@@ -5,14 +5,18 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from datetime import datetime, date
 from pathlib import Path
+import re
 from utils.page_config import PAGE_NAMES
 from utils.seo_fastapi import get_page_meta, SITE_INFO
 from utils.banner_fastapi import get_banner_html
 from utils.newyear2027 import (
     NEWYEAR_ENABLED,
     NEWYEAR_YEAR,
+    NEWYEAR_LASTMOD,
+    SAMJAE_ZODIACS_2027,
     ganji_ko,
     get_all_zodiac_content,
     get_monthly_highlights,
@@ -22,6 +26,10 @@ from utils.newyear2027 import (
     generate_age_table,
     build_personal_year_analysis,
     get_compatible_pairs,
+    is_samjae_zodiac,
+    get_adjacent_zodiacs,
+    get_samjae_zodiac_links,
+    get_newyear_faqs,
     ZODIAC_ORDER,
     ZODIAC_EMOJI,
     should_show_nav,
@@ -36,6 +44,21 @@ from utils.exchange_banners import get_random_banners
 from utils.newyear2027 import should_show_nav as _should_show_nav
 templates.env.globals["get_random_banners"] = get_random_banners
 templates.env.globals["should_show_nav"] = _should_show_nav()
+
+_INTERNAL_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((/[a-zA-Z0-9/_\-]+)\)")
+
+
+def _linkify_internal(text: str) -> Markup:
+    """본문 내 내부 마크다운 링크 [텍스트](/경로)만 안전하게 <a> 태그로 변환."""
+    escaped = str(escape(text or ""))
+    linked = _INTERNAL_MD_LINK_RE.sub(
+        r'<a href="\2" class="inline-seo-link" data-ga-event="newyear_banner_click" data-ga-source="blog_inline">\1</a>',
+        escaped,
+    )
+    return Markup(linked)
+
+
+templates.env.filters["linkify_internal"] = _linkify_internal
 
 
 def should_show_early_preview(year: int = None, month: int = None, day: int = None) -> bool:
@@ -640,6 +663,7 @@ async def daily_page(request: Request):
     constellation_name = None
     constellation_emoji = None
     life_aspects = None
+    user_zodiac = None
 
     if birth_date:
         try:
@@ -648,6 +672,13 @@ async def daily_page(request: Request):
             daily_fortune = get_daily_fortune(constellation_name, today.date())
             lucky = get_lucky_elements(constellation_name)
             life_aspects = get_life_aspects_fortune(constellation_name, today.date())
+            z_key = _year_to_zodiac_key(birth_dt.year)
+            user_zodiac = {
+                "key": z_key,
+                "name": _zodiac_korean_name(z_key),
+                "emoji": ZODIAC_EMOJI.get(z_key, ""),
+                "is_samjae": is_samjae_zodiac(z_key),
+            }
         except Exception:
             pass
 
@@ -673,7 +704,11 @@ async def daily_page(request: Request):
             "constellation_name": constellation_name,
             "constellation_emoji": constellation_emoji,
             "life_aspects": life_aspects,
+            "user_zodiac": user_zodiac,
+            "newyear_year": NEWYEAR_YEAR,
+            "samjae_zodiacs": get_samjae_zodiac_links(),
             "sidebar_banner_html": sidebar_banner_html,
+            "should_show_nav": _should_show_nav(),
         }
     )
 
@@ -713,19 +748,31 @@ async def blog_detail_page(request: Request, slug: str):
 
     related = get_related_articles(slug, limit=3)
     page = "blog"
+    article_url = f"{SITE_INFO['url']}/blog/{slug}"
     meta = {
         "title": f"{article['title']} | 운세담",
         "description": article['description'],
         "keywords": ", ".join(article['tags']),
-        "url": f"{SITE_INFO['url']}/blog/{slug}",
+        "url": article_url,
         "author": SITE_INFO['author']
     }
+    breadcrumbs = [
+        {"name": "운세담", "url": f"{SITE_INFO['url']}/"},
+        {"name": "운세 가이드", "url": f"{SITE_INFO['url']}/blog"},
+        {"name": article['title'], "url": article_url},
+    ]
+    is_2027_article = slug.startswith("2027-") or "2027" in article["title"]
     sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
     return templates.TemplateResponse(request, "blog_detail.html", {
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "article": article,
         "related": related,
+        "breadcrumbs": breadcrumbs,
+        "is_2027_article": is_2027_article,
+        "newyear_year": NEWYEAR_YEAR,
+        "newyear_zodiacs": get_all_zodiac_content() if is_2027_article else [],
+        "samjae_keys": set(SAMJAE_ZODIACS_2027),
         "sidebar_banner_html": sidebar_banner_html,
         "should_show_nav": _should_show_nav(),
     })
@@ -909,14 +956,14 @@ async def newyear_hub_page(request: Request, year: int):
         raise HTTPException(status_code=404, detail="Not found")
 
     from utils.blog_articles import get_all_articles
-    from datetime import datetime
     page = "newyear"
     ganji = ganji_ko(year)
+    hub_url = f"{SITE_INFO['url']}/newyear/{year}"
     meta = {
-        "title": f"{year} 신년운세 무료 | {ganji}년 띠별 새해운세·삼재 - 운세담",
-        "description": f"{year}년 {ganji}년 신년운세를 무료로 확인하세요. 띠별 새해운세와 개인 사주 세운, 삼재띠(돼지·토끼·양) 날삼재, 12띠 총운·연애·재물·건강·월별 포인트를 한눈에 제공합니다.",
-        "keywords": f"{year}신년운세, 신년운세, {year}새해운세, 새해운세, {year} 운세, {ganji}년 운세, {year} 띠별 운세, 삼재, {year}삼재띠, 정미년 운세, 운세담",
-        "url": f"{SITE_INFO['url']}/newyear/{year}",
+        "title": f"{year} 신년운세 무료 | {ganji}년 띠별운세·삼재띠 총정리 - 운세담",
+        "description": f"{year}년 {ganji}년 신년운세를 무료로 확인하세요. 12띠별운세, 삼재띠(돼지·토끼·양) 날삼재 안내, 출생연도별 띠 찾기와 월별 운세 흐름까지 로그인 없이 바로 볼 수 있습니다.",
+        "keywords": f"{year}신년운세, {year} 신년운세 무료, {year} 띠별운세, {ganji}년 신년운세, {year} 삼재띠, 날삼재, 새해운세, 운세담",
+        "url": hub_url,
         "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
         "author": SITE_INFO['author'],
     }
@@ -925,7 +972,13 @@ async def newyear_hub_page(request: Request, year: int):
     monthly = [{"month": i + 1, "highlight": h} for i, h in enumerate(get_monthly_highlights())]
     pillars_data = request.session.get('pillars_data')
     me_link = f"/newyear/{year}/me" if pillars_data else "/"
-    latest_articles = get_all_articles()[:3]
+    all_articles = get_all_articles()
+    related_2027 = [a for a in all_articles if a["slug"].startswith("2027-")]
+    latest_articles = related_2027[:4] if related_2027 else all_articles[:3]
+    breadcrumbs = [
+        {"name": "운세담", "url": f"{SITE_INFO['url']}/"},
+        {"name": f"{year} 신년운세", "url": hub_url},
+    ]
     sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
 
     return templates.TemplateResponse(request, "newyear.html", {
@@ -935,11 +988,15 @@ async def newyear_hub_page(request: Request, year: int):
         "year_summary": get_year_summary(),
         "year_keywords": get_year_keywords(),
         "zodiacs": zodiacs,
+        "samjae_keys": set(SAMJAE_ZODIACS_2027),
+        "samjae_zodiacs": get_samjae_zodiac_links(),
+        "newyear_faqs": get_newyear_faqs(),
+        "breadcrumbs": breadcrumbs,
         "age_rows": age_rows,
         "monthly": monthly,
         "me_link": me_link,
         "latest_articles": latest_articles,
-        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "current_date": NEWYEAR_LASTMOD,
         "sidebar_banner_html": sidebar_banner_html,
         "should_show_nav": _should_show_nav(),
     })
@@ -955,14 +1012,14 @@ async def newyear_me_page(request: Request, year: int):
     if not pillars_data:
         return RedirectResponse(url="/", status_code=302)
 
-    from datetime import datetime
     page = "newyear"
     ganji = ganji_ko(year)
     meta = {
-        "title": "내 2027 새해 운세",
-        "description": "개인 사주 기반 2027 정미년 세운 분석",
-        "keywords": "내 2027 운세, 정미년 개인 운세, 사주 세운, 운세담",
+        "title": f"내 {year} 신년운세 · {ganji}년 개인 사주 세운 | 운세담",
+        "description": f"개인 사주 기반 {year}년 {ganji}년 세운 분석",
+        "keywords": f"내 {year} 운세, {ganji}년 개인 운세, 사주 세운, 운세담",
         "url": f"{SITE_INFO['url']}/newyear/{year}/me",
+        "robots": "noindex, nofollow",
         "author": SITE_INFO['author'],
     }
     analysis = build_personal_year_analysis(pillars_data)
@@ -977,7 +1034,7 @@ async def newyear_me_page(request: Request, year: int):
         "analysis": analysis,
         "monthly": monthly,
         "notify_url": "https://forms.gle/example-placeholder",
-        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "current_date": NEWYEAR_LASTMOD,
         "sidebar_banner_html": sidebar_banner_html,
         "should_show_nav": _should_show_nav(),
     })
@@ -1000,20 +1057,32 @@ async def newyear_zodiac_page(request: Request, year: int, zodiac: str):
             "monthly": [],
         }
 
-    from datetime import datetime
     from utils.zodiac_fortune import get_zodiac_by_key
     base = get_zodiac_by_key(zodiac) or {}
     page = "newyear"
     ganji = ganji_ko(year)
     zodiac_name = zc.get("name") or base.get("korean") or _zodiac_korean_name(zodiac)
-    meta = {
-        "title": f"{year} {zodiac_name} 운세 | {ganji}년 - 운세담",
-        "description": f"{year}년 {ganji}년 {zodiac_name} 총운·연애·재물·건강·월별 포인트를 확인하세요.",
-        "keywords": f"{year} {zodiac_name} 운세, {ganji}년 {zodiac_name}, {year} 새해 {zodiac_name}, 운세담",
-        "url": f"{SITE_INFO['url']}/newyear/{year}/{zodiac}",
-        "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
-        "author": SITE_INFO['author'],
-    }
+    is_samjae = is_samjae_zodiac(zodiac)
+    zodiac_url = f"{SITE_INFO['url']}/newyear/{year}/{zodiac}"
+
+    if is_samjae:
+        meta = {
+            "title": f"{year} {zodiac_name} 신년운세 무료 · 날삼재 | {ganji}년 띠별운세 - 운세담",
+            "description": f"{year}년 {ganji}년 {zodiac_name} 신년운세 무료 풀이. {year}년 삼재띠(날삼재)에 해당하는 {zodiac_name}의 총운·연애운·재물운·건강운과 1~12월 월별 흐름, 출생연도별 운세를 확인하세요.",
+            "keywords": f"{year} {zodiac_name} 신년운세, {year} {zodiac_name} 운세 무료, {zodiac_name} 삼재, {year} 날삼재, {ganji}년 {zodiac_name} 띠별운세, 운세담",
+            "url": zodiac_url,
+            "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
+            "author": SITE_INFO['author'],
+        }
+    else:
+        meta = {
+            "title": f"{year} {zodiac_name} 신년운세 무료 | {ganji}년 띠별운세 - 운세담",
+            "description": f"{year}년 {ganji}년 {zodiac_name} 신년운세 무료 풀이. {zodiac_name} 띠별운세 총운·연애운·재물운·건강운과 1~12월 월별 흐름, 출생연도별 운세를 한눈에 확인하세요.",
+            "keywords": f"{year} {zodiac_name} 신년운세, {year} {zodiac_name} 운세 무료, {ganji}년 {zodiac_name} 띠별운세, {year} 새해 {zodiac_name}, 운세담",
+            "url": zodiac_url,
+            "og_image": f"{SITE_INFO['url']}/static/images/og-newyear-2027.png",
+            "author": SITE_INFO['author'],
+        }
 
     # 출생연도표: 1900~2027 중 해당 띠 연도
     birth_years = [y for y in range(1900, 2028) if _year_to_zodiac_key(y) == zodiac]
@@ -1043,16 +1112,29 @@ async def newyear_zodiac_page(request: Request, year: int, zodiac: str):
     zc_render.setdefault("english", base.get("english", ""))
     zc_render["monthly"] = monthly
 
+    prev_zodiac, next_zodiac = get_adjacent_zodiacs(zodiac)
+    breadcrumbs = [
+        {"name": "운세담", "url": f"{SITE_INFO['url']}/"},
+        {"name": f"{year} 신년운세", "url": f"{SITE_INFO['url']}/newyear/{year}"},
+        {"name": f"{zodiac_name} 신년운세", "url": zodiac_url},
+    ]
+
     sidebar_banner_html = get_banner_html(current_page=page, is_sidebar=True)
     return templates.TemplateResponse(request, "newyear_zodiac.html", {
         "request": request, "page": page, "page_names": PAGE_NAMES,
         "meta": meta, "site_info": SITE_INFO,
         "year": year, "ganji": ganji,
         "zodiac": zc_render,
+        "is_samjae": is_samjae,
+        "samjae_keys": set(SAMJAE_ZODIACS_2027),
+        "other_samjae_zodiacs": get_samjae_zodiac_links(exclude_key=zodiac),
+        "prev_zodiac": prev_zodiac,
+        "next_zodiac": next_zodiac,
+        "breadcrumbs": breadcrumbs,
         "birth_years": birth_years,
         "compatible_pairs": get_compatible_pairs(zodiac),
         "all_zodiacs": all_zodiacs,
-        "current_date": datetime.now().strftime('%Y-%m-%d'),
+        "current_date": NEWYEAR_LASTMOD,
         "sidebar_banner_html": sidebar_banner_html,
         "should_show_nav": _should_show_nav(),
     })
