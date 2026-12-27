@@ -49,15 +49,16 @@ app.add_middleware(
 
 @app.middleware("http")
 async def redirect_www_to_apex(request: Request, call_next):
-    """www.unsedam.kr → unsedam.kr 301 및 비루트 trailing slash 301 정리 (주소 통일, canonical과 일치)"""
+    """www.unsedam.kr → unsedam.kr 및 비루트 trailing slash 정리 (GET/HEAD 301, 비-GET 308로 메서드·본문 보존)"""
     host = request.headers.get("host", "").split(":")[0].lower()
     path = request.url.path
     needs_slash_strip = path != "/" and path.endswith("/") and not path.startswith("/static/")
     clean_path = path.rstrip("/") if needs_slash_strip else path
+    redirect_status = 301 if request.method in ("GET", "HEAD") else 308
 
     if host == "www.unsedam.kr":
         url = request.url.replace(scheme="https", netloc="unsedam.kr", path=clean_path)
-        return RedirectResponse(url=str(url), status_code=301)
+        return RedirectResponse(url=str(url), status_code=redirect_status)
 
     if needs_slash_strip:
         target_scheme = (
@@ -66,7 +67,7 @@ async def redirect_www_to_apex(request: Request, call_next):
             else request.url.scheme
         )
         url = request.url.replace(scheme=target_scheme, path=clean_path)
-        return RedirectResponse(url=str(url), status_code=301)
+        return RedirectResponse(url=str(url), status_code=redirect_status)
 
     return await call_next(request)
 

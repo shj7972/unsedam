@@ -137,6 +137,44 @@ class TestNewYear2027SEO:
         assert r_z_slash.status_code == 301
         assert r_z_slash.headers["location"] == "https://unsedam.kr/newyear/2027/pig"
 
+        r_head_slash = client.head("/newyear/2027/", headers={"host": "unsedam.kr"}, follow_redirects=False)
+        assert r_head_slash.status_code == 301
+        assert r_head_slash.headers["location"] == "https://unsedam.kr/newyear/2027"
+
+    def test_post_trailing_slash_preserves_method_with_308(self, client):
+        payload = {
+            "name": "홍길동",
+            "birth_date": "1995-05-05",
+            "birth_time": "12:00",
+            "gender": "남성",
+        }
+        r_no_follow = client.post(
+            "/api/calculate/",
+            data=payload,
+            headers={"host": "unsedam.kr"},
+            follow_redirects=False,
+        )
+        assert r_no_follow.status_code == 308
+        assert r_no_follow.headers["location"] == "https://unsedam.kr/api/calculate"
+
+        r_www_post = client.post(
+            "/api/calculate/",
+            data=payload,
+            headers={"host": "www.unsedam.kr"},
+            follow_redirects=False,
+        )
+        assert r_www_post.status_code == 308
+        assert r_www_post.headers["location"] == "https://unsedam.kr/api/calculate"
+
+        # 308을 따라가도 POST 메서드와 폼 본문이 유지되어 405가 아닌 200으로 계산 성공해야 함
+        r_followed = client.post(
+            "/api/calculate/",
+            data=payload,
+            follow_redirects=True,
+        )
+        assert r_followed.status_code == 200
+        assert r_followed.json().get("success") is True
+
     def test_12_zodiac_titles_unique_and_samjae_only_on_three(self, client):
         import re
         from utils.newyear2027 import ZODIAC_ORDER, SAMJAE_ZODIACS_2027
