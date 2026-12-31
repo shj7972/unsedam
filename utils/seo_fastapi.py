@@ -186,7 +186,13 @@ def generate_sitemap() -> str:
         sitemap_lines.append(f'    <priority>{priority}</priority>')
         sitemap_lines.append('  </url>')
     
-    # 12띠 페이지
+    # 12띠 허브 및 상세 페이지
+    sitemap_lines.append('  <url>')
+    sitemap_lines.append(f'    <loc>{site_url}/zodiac</loc>')
+    sitemap_lines.append(f'    <lastmod>{site_lastmod}</lastmod>')
+    sitemap_lines.append('    <changefreq>weekly</changefreq>')
+    sitemap_lines.append('    <priority>0.8</priority>')
+    sitemap_lines.append('  </url>')
     for zodiac_key in ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']:
         sitemap_lines.append('  <url>')
         sitemap_lines.append(f'    <loc>{site_url}/zodiac/{zodiac_key}</loc>')
